@@ -27,7 +27,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const LOG = '[steam-be web]';   // асобна: гэты код выконваецца ўжо ў самой старонцы
 	const w = window as any;
 	if (w.__beWeb) return;
-	const S: any = (w.__beWeb = { v: '0.8.3', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
+	const S: any = (w.__beWeb = { v: '0.8.4', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
 	const TIME: any = (w.__beTime = Object.assign({}, TM || {}, { main: tMain }));
 	const HO = Object.prototype.hasOwnProperty;
 	const h = (s: string) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return (x % 2176782336).toString(36); };
@@ -45,8 +45,9 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		let mine = false;
 		for (const x of vs) if (x[0] === v) { mine = true; break; }
 		if (!mine) {
-			const hv = h(v);
-			for (const x of vs) { if (x[1] === hv || x[2] === hv || x[3] === hv || x[4] === hv) { r = x[0]; break; } }
+			// Steam часам мяняе прабелы на неразрыўныя (польская: «1\u00a0godz.») — правяраем і варыянт са звычайнымі
+			const hl = /[\u00a0\u202f]/.test(v) ? [h(v), h(v.replace(/[\u00a0\u202f]/g, ' '))] : [h(v)];
+			outer: for (const hv of hl) for (const x of vs) { if (x[1] === hv || x[2] === hv || x[3] === hv || x[4] === hv) { r = x[0]; break outer; } }
 		}
 		CACHE[ck] = r;
 		if (r !== v) S.get++;
@@ -78,9 +79,10 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			c[x[0]] = (c[x[0]] || 0) + 1;
 		}
 		for (const hv in CNT) {
-			let best: string | null = null, bn = 0, tie = false;
-			for (const be in CNT[hv]) { const n = CNT[hv][be]; if (n > bn) { best = be; bn = n; tie = false; } else if (n === bn) tie = true; }
-			RV[hv] = tie ? null : best;
+			let best: string | null = null, bn = 0;
+			// пры роўнай колькасці бярэцца першы варыянт: лепш блізкі пераклад, чым арыгінал
+			for (const be in CNT[hv]) { const n = CNT[hv][be]; if (n > bn) { best = be; bn = n; } }
+			RV[hv] = best;
 		}
 	}
 	// 2b. Слоўнік старых частак старонак (ліст web_dict), па зонах.
@@ -108,6 +110,13 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	for (const z in D as any) ZD[z] = col ? mkZD(D[z], [col]) : { exact: new Map(), sel: [], tpl: [] };
 	// Галоўная Крамы часта паказвае загалоўкі блокаў не на мове інтэрфейсу (украінскі — па-англійску),
 	// таму для яе дадаткова правяраем радкі на астатніх трох мовах.
+	// Супольнасць і профіль: адзін агульны набор шаблонаў, адсартаваны па дакладнасці. Інакш агульны шаблон
+	// адной зоны («%1$s тому» → «%1$s таму») спрацоўваў раней за дакладны другой («Востаннє в мережі %1$s год., %2$s хв тому»).
+	const ZD_COMM: Record<string, ZD> = Object.create(null);
+	if (col) {
+		ZD_COMM['Сообщество'] = mkZD([...(D['Сообщество'] || []), ...(D['Профиль'] || [])], [col]);
+		ZD_COMM['Профиль'] = mkZD([...(D['Профиль'] || []), ...(D['Сообщество'] || [])], [col]);
+	}
 	const ZD_HOME_ANY: ZD | null = col && D['Главная'] ? mkZD(D['Главная'], [1, 2, 3, 4].filter((c) => c !== col)) : null;
 	// Значэнне падстаноўкі ў шаблоне: назва тэга, радок слоўніка той жа зоны (напрыклад, катэгорыя
 	// кіраўніцтва ў «Выключыць вынікі з меткай: %1$s») або дата; інакш застаецца як ёсць.
@@ -233,7 +242,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	}
 	// 2d. Зоны. Па-за імі тэкст не чапаем ніколі.
 	const HOME = '.community_recommendations_block .view_more, .community_recommendations_block .hours, .content_hub_capsule_ctn .label, .info_ctn .reason, .ds_flag, #recommended_by_deep_dive_title, .home_content h2, .home_content_reason, .home_content .btnv6_white_transparent, .home_section_title, .home_section_subtitle, .home_title_ctn, .title_grid, .see_more_link, .home_tabs_row_ctn, .tab_controls_ctn, .home_gift_card_text, .more_content, .more_content_desc, #LoadingText, .topseller_title, .topseller_subtext, .main_reason, .tab_item_release_date, .broadcast_live_stream_icon, .discount_aria_label, .game_review_summary, .review_count';
-	const APP = '.banner_open_in_steam, .page_title_area .btnv6_blue_hoverfade, .grid_label, #appHeaderGridContainer .grid_content, .user_reviews_summary_row .subtitle, .user_reviews_summary_row .nonresponsive_hidden, .responsive_reviewdesc_short, .release_date, .dev_row .subtitle, .responsive_block_header, .glance_tags_label, #reviewsHeader_responsive, .gamehighlight_desktopcarousel, #queueActionsCtn, .game_area_purchase_game > h1, .game_area_purchase_game > h2, .btn_addtocart, #gameAreaDLCSection .gradientbg, #category_block, .game_area_details_specs_ctn .label, #shareEmbedRow, #LanguagesHeader, .responsive_banner_link_title, #languageTable .checkcol, #languageTable .ellipsis, .all_languages, .Agency, .block_title, .communitylink_points_shop_item, .linkbar, #genresAndManufacturer b, .game_page_autocollapse_readmore, .game_area_sys_req strong, .sysreq_tab, #game_area_metalink, .steam_curators_block .block_header, #aboutThisGame h2:first-of-type, .game_area_sys_req_note, #EmbedModal, .app_tag_modal_right, .app_tag_modal_left, #game_area_reviews > h2, .breadcrumbs .blockbg > a:first-child, .notice_box_content, .franchise_notice .franchise_name, .game_area_already_owned, .game_area_play_stats .details_block, #review_create, .queue_menu_flyout, .DRM_notice, .recommendation_reasons, .responsive_apppage_details_right.heading, .game_purchase_options_editions_header_title, .package_contents > b, .package_contents_show_more, .btn_packageinfo, .package_in_library_flag, .bundle_label, .collectionComplete, .dlc_highlight_reason, .game_area_dlc_price, #dlc_footer, .sys_req > h2, .game_area_sys_req li, .breadcrumbs .blockbg > a[href*="/genre/"], .breadcrumbs .blockbg > a[href*="/franchise/"], #genresAndManufacturer a[href*="/genre/"], .app_tag_modal_content, .game_area_already_owned_btn, .package_contents_show_less, #earlyAccessHeader, .early_access_banner, .game_pt_note, .family_info, #game_area_content_descriptors > h2, #game_area_content_descriptors > p, .game_area_description > h2:not(.bb_tag), .game_purchase_discount_countdown, .ds_completetheset, .package_contents > div';
+	const APP = '.banner_open_in_steam, .page_title_area .btnv6_blue_hoverfade, .grid_label, #appHeaderGridContainer .grid_content, .user_reviews_summary_row .subtitle, .user_reviews_summary_row .nonresponsive_hidden, .responsive_reviewdesc_short, .release_date, .dev_row .subtitle, .responsive_block_header, .glance_tags_label, #reviewsHeader_responsive, .gamehighlight_desktopcarousel, #queueActionsCtn, .game_area_purchase_game > h1, .game_area_purchase_game > h2, .btn_addtocart, #gameAreaDLCSection .gradientbg, #category_block, .game_area_details_specs_ctn .label, #shareEmbedRow, #LanguagesHeader, .responsive_banner_link_title, #languageTable .checkcol, #languageTable .ellipsis, .all_languages, .Agency, .block_title, .communitylink_points_shop_item, .linkbar, #genresAndManufacturer b, .game_page_autocollapse_readmore, .game_area_sys_req strong, .sysreq_tab, #game_area_metalink, .steam_curators_block .block_header, #aboutThisGame h2:first-of-type, .game_area_sys_req_note, #EmbedModal, .app_tag_modal_right, .app_tag_modal_left, #game_area_reviews > h2, .breadcrumbs .blockbg > a:first-child, .notice_box_content, .franchise_notice .franchise_name, .game_area_already_owned, .game_area_play_stats .details_block, #review_create, .queue_menu_flyout, .DRM_notice, .recommendation_reasons, .responsive_apppage_details_right.heading, .game_purchase_options_editions_header_title, .package_contents > b, .package_contents_show_more, .btn_packageinfo, .package_in_library_flag, .bundle_label, .collectionComplete, .dlc_highlight_reason, .game_area_dlc_price, #dlc_footer, .sys_req > h2, .game_area_sys_req li, .breadcrumbs .blockbg > a[href*="/genre/"], .breadcrumbs .blockbg > a[href*="/franchise/"], #genresAndManufacturer a[href*="/genre/"], .app_tag_modal_content, .game_area_already_owned_btn, .package_contents_show_less, #earlyAccessHeader, .early_access_banner, .game_pt_note, .family_info, #game_area_content_descriptors > h2, #game_area_content_descriptors > p, .game_area_description > h2:not(.bb_tag), .game_purchase_discount_countdown, .ds_completetheset, .package_contents > div, #game_area_purchase > a[href*="/bundlelist/"], body.sub .breadcrumbs, body.sub .game_area_description > h2, body.sub h2.no_margin, body.sub .package_totals_area, body.sub .block_header, body.sub .details_block b, body.sub .details_block i, body.sub .rightcol i, body.sub .tab_item_details, body.sub .language_list, body.sub .details_block a[href*="/genre/"], body.sub .DRM_notice, .bundle_label, .bundle_base_discount, body.sub .discount_pct[data-tooltip-text]';
 	// Кіраўніцтвы: галоўная і спіс кіраўніцтваў гульні, стварэнне і рэдагаванне свайго.
 	// Назва кіраўніцтва і загалоўкі ўжо створаных раздзелаў — тэкст карыстальніка, у зону не ўваходзяць.
 	const GUIDES = '.apphub_Guides .subtitle_ctn, .apphub_Guides #AppHubSearch .searchTextContainer, .guides_home_section_title, .guides_home_view_all_link, .guide_home_category_name, .guide_home_category_count, .apphub_responsive_menu .subheader, .apphub_ResponsiveMenuItem, .editGuideHeader, .editGuidePageTitle > span, .newCollectionDesc, #SubmitGuideForm, .editGuidePageControls, .editGuidePageSectionTitle, .editGuidePageSectionDesc, .editGuideEmptyDetailBox, .editGuideTOCSectionControls, .editGuideTOCControls, .editGuideTOCSection.empty .editGuideTOCSectionTitle, .editGuideSubSectionPageControlsContainer, .editGuideChangesDesc, .editGuideSubSectionLabel, .editGuideSubSectionPreviewImagesDesc, #UploadPreviewImages, .editGuideInsertOptionControls';
@@ -247,25 +256,26 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		['Шапка', '#global_header, #responsive_page_menu, [data-featuretarget^="store-menu"], #StoreTemplate [role="navigation"], #CommunityTemplate [role="navigation"]'],
 		['Подвал', '#footer, [data-featuretarget="footer"], #cookiePrefPopup'],
 		// падарункавыя карты і ўліковы запіс (store.steampowered.com/digitalgiftcards, /account)
-		['Аккаунт', 'body.account .page_header_ctn, body.account .page_content'],
+		['Аккаунт', 'body.account .page_header_ctn, body.account .page_content, body.redeemwalletcode .page_header_ctn, body.redeemwalletcode .page_content'],
 		['Главная', HOME],
 		['Страница игры', APP],
 		['Всплывающее окно игры', '#global_hover_content, .tab_preview, #tab_preview_container'],
 		// чарга рэкамендацый (store.steampowered.com/explore)
-		['Список рекомендаций', '.page_header_ctn .header_area, .discovery_queue_apps, .discovery_queue_customize_ctn, .explore_rightcol_box, .rightcol > h2, .leftcol > .pageheader, .faq_question, .faq_answer, .discovery_queue_overlay_message, .dq_item_reason'],
-		['Сообщество', GUIDES + ', .appHubSearchTextForm, .discussionSearchTextContainer, .apphub_CardRating, .apphub_CardControls, .received_compensation, .blotter_page_title, .friendslist_entry_content, .friends_link_block, .friends_add_block, .friends_launch_area .webchat_launch, .profile_friends_ingame, .blotter_eventsblock, #blotter_statuspost_submit, #blotter_appselect_app_activeoption, .blotter_author_block, .blotter_daily_rollup_line, .blotter_control_container, .blotter_viewallcomments_container, .commentthread_header, .commentthread_subscribe_ctn, .commentthread_entry_submitlink, .found_helpful, .vote_header, .control_block, .ss_spoiler_text, .share_ctn, #SharePopup, .dynamiclink_author, .community_home_header, .community_home_app_shortcuts_list_header, .new_items_num, .community_home_search_title, .apphub_sectionTab, .responsive_tab_select, .community_home_sort_options, #HeaderUserBreadcrumbs, .sharedfiles_usercontrols_label, .sharedfiles_usercontrol_ctn label, [id^="sharedfiles_filterselect_"][id$="_activeoption"], #sharedfiles_filterselect_app_option_0, [id^="sharedfiles_view_option_"], [id^="sharedfiles_filterselect_display_option_"], [id^="sharedfiles_privacy_option_"], .sectionTabs, #ScreenshotManagementControlsTop, #ScreenshotManagementControlsBottom, #NoItemsContainer, #BackToTop, #imgWallLoadingPageModal, #confirmBatchModalContents, #noSelectedShotsModalContents, #privacyFailedModalContents, #confirmUnlinkAccountModalContents, #confirmShowVideoPrivacyModalContents, .video_footer_ctn, #instructions_main, .image_grid_title, .rightSectionTopTitle, .workshopBrowsePaging, .rightbox_list_option_content, #hover_user_action_history, .ugc_show_warning_image, .profile_small_header_location, .review_stat .giantNumberSubhead, .review_list h1, .review_box .header, .vote_header .hours, .vote_header .title, .early_access_review, .review_box .posted, .control_block, .dselect_container, .dropcontainer, .review_app_actions, .review_gameoptions, .responsive_review_gameoptions, .review_page_content .panel, .ratingBar, .playTime, .recommendation_date, .ratingSummary, #ReviewEdit, .review_edit_received_compensation, .review_page_content .friendBlock + div, .commentthread_comment_timestamp, .sharedfiles_item_page_header .breadcrumbs, #bannedNotification, #incompatibleNotification, .currentVisibility, .visibilityDesc, #ItemControls, #JustFavorited, .sidebar .panel .title, .sidebar .general_btn, .sidebar .rightSectionTopTitle, .detailsStatsContainerLeft, .detailsStatsContainerRight, .stats_table, .commentthread_workshop_authorbadge, #AddToCollectionDialogLoading, #AddToCollectionDialogNoEligibleCollections, .descriptionLabel, .item_text_edit_button, .ratingSection, .guideAuthors, .workshopTags, .friends_favorited_text, .commentTabs, #GuideTableOfContents, #DeveloperComments, .responsive_local_menu .btnv6_blue_hoverfade, #visibilityselect, .friendBlock .friendSmallText, .share_controls_steam, .share_controls_page_link, .market_headertip, .inventory_rightnav, #inventory_more_dselect_container, #inventory_more_droplist, .filter_ctn, #inventory_pagecontrols, .inventory_msg_content, .pending_gifts_header, #gift_error_modal_content, #gift_unpack_install_modal, .giftcard_billing_required, #billing_info_form label, #market_sell_dialog, #market_buynow_dialog, #market_removelisting_dialog, #market_advancedsearch_dialog, .market_dialog_content, .trade_protection_description, .trade_protection_example, .market_headertip_text, .profile_subpage_selector, .tradeoffer_welcome_ctn, .rightcol_controls, .newtradeoffer, .inventory_history_pagingrow, .tradehistory_date, .tradehistory_event_description, .market_header_text, .user_info, #marketBetaNoteCtn, #myMarketTabs, .market_tab_well_tab_contents, .item_market_action_button_contents, .my_market_header, .market_listing_table_message, #escrow_description, #market_search_advanced_show, .market_search_sidebar_contents, .market_search_sidebar_section_tip_small, .market_show_more_games, .market_listing_table_header, #popularItemsMore, .market_paging_summary, .market_title_text, .apphub_Chat, .apphub_Stats, .apphub_friends_who_played_recently_title, .apphub_friend_block .ellipsis, .found_helpful, .apphub_CardContentType, .fiveStar, .date_posted, .responsive_tab_control, .forum_newtopic_header, .subforum_radios_label, .subforum_radio_topics, .forum_paging_summary, .forum_topic_lastpost, .forum_pagesize_options, .forum_search_notice, .forum_subscribe_button, .rightcol_minor_text, .forum_list_postcount, .forum_list_name, .rightbox .weblink, .rightbox_content_header, .breadcrumb_current_page, .forum_topic_pinned_notice, .popup_menu_item, .forum_comment_action, .forum_audit, .commentthread_entry_autosubscribe, .topicstats_label, .forum_topic, .large_title, .steam_discussions_intro, #tab_general, #tab_games, #tab_tools, .discussions_view_more_link, #forum_list_general h2, .recent_game_discussion_count, .discussions_forumlist_header, .discussions_forumlist_topiccount, .discussions_forumlist_lastpost, .discussions_forumlist_forumname, .group_breadcrumbs, .discussions_searchSort, .discussion_search_pagingcontrols, .searchresult_forumname, #report_modal_content, .browseApps, .appInfo, .current_player_workshop_title, .current_player_workshop_link, .subscribeRSS, .commentsLink, .numRatings, .workshop_item_header .col_right, .change_note_link, .sidebar .panel, #JustSubscribed, .game_area_purchase_game h1, #updateKVTagsForm, .itemContents, .follower_tt, .commentthread_entry, .commentthread_comment_actions, .commentthread_textarea, #manage_friends_control, .profile_friends.title_bar, .profile_friends .title, #search_results_sentinvites_empty, #state_ignored_friends, #state_blocked_friends, #friends_coplay_ctn .description, #friends_coplay_ctn #friends_list > div, .manage_action, #search_text_box, #search_text_box_sent, .profile_groups, .broadcast_moderators_header, #friends_broadcast_moderators .profile_friends, .badge_details_set_favorite, .badge_empty_right, .new_items_num, .gamecards_inventorylink, .badge_friends_have_earned_label, .badge_card_to_collect_links, .badge_card_to_collect_info, .badge_card_set_text, .badge_friendwithgamecard_actions, .badge_title, .badge_card_to_collect_header, .gamecard_badge_progress, #inventory_more_trigger, #filter_control, .workshopLink, #no_items, .community_search_container h2, #PromptModalForm, .creatorsBlock .friendBlock span, #content form .formRow, #content p.greyText, #abbreviation_info, #link_info, #public_info, .group_create_btn, #ig_bottom #mainContents > .title, #ig_bottom #mainContents > .subtitle, .menu_panel, #profileBlock > div:first-child, .workshop_apps_paging_summary, .rightbox_list_option_content, .apphub_OtherSiteInfo, .screenshotAppDesc, .sidebar .rightSectionTitle, #GetMoreContentBtn, #action_wait, #NoMoreContent, #appHubLoadingPageModal'],
-		['Профиль', '.profile_summary_footer, .favorite_badge_description .xp, .btn_profile_action, .profile_in_game_header, .count_link_label, .profile_customization_editlink, .profile_customization_header, .myworkshop_playerName, .guide_showcase_author, .showcase_stat .label, .showcase_bodylabel, .games_played_title, #replay .stat_ctn, .profile_recentgame_header, .recentgame_quicklinks, .game_info_achievement_summary, .game_info_badge_description .xp, .published_file_link, .commentthread_header_label, #reportAbuseModal, .abuseOption, #profile_action_dropdown_link, #profile_action_dropdown .popup_menu_item, .profile_actions_follow, .persona_level, .profile_header_actions, #NamePopup, .profile_topfriends .friendBlock .friendSmallText, .profile_topfriends .friendBlock span, .game_info_details, .screenshot_showcase_stat, #abuseForm, .profile_small_header_location, .profile_in_game_header, .friends_nav, .profile_friends.title_bar, #manage_friends_control, #add_friends_button, #manage_friends, #search_results_empty, .state_block, .friend_last_online_text, .profile_xp_block, .profile_badges_sortoptions, .profile_badges_header_title, .profile_paging, .badge_title_stats_playtime, .badge_title_stats_drops, .how_to_get_card_drops_ctn, .card_drop_info_dialog, .badge_progress_info, .badge_title_playgame, a.btn_grey_black, .profile_customization'],
+		['Список рекомендаций', '.page_header_ctn .header_area, .discovery_queue_apps, .discovery_queue_customize_ctn, .explore_rightcol_box, .rightcol > h2, .leftcol > .pageheader, .faq_question, .faq_answer, .discovery_queue_overlay_message, .dq_item_reason, .tag_browse_header_area, .tag_browse_options, .tag_browse_description, .browse_tag_games h3 .btn_medium'],
+		['Сообщество', GUIDES + ', .apphub_SectionFilter, .localmenu_subarea > .subheader, .learnMore, .rightDetailsBlock, .appHubSearchTextForm, .discussionSearchTextContainer, .apphub_CardRating, .apphub_CardControls, .received_compensation, .blotter_page_title, .friendslist_entry_content, .friends_link_block, .friends_add_block, .friends_launch_area .webchat_launch, .profile_friends_ingame, .blotter_eventsblock, #blotter_statuspost_submit, #blotter_appselect_app_activeoption, .blotter_author_block, .blotter_daily_rollup_line, .blotter_control_container, .blotter_viewallcomments_container, .commentthread_header, .commentthread_subscribe_ctn, .commentthread_entry_submitlink, .found_helpful, .vote_header, .control_block, .ss_spoiler_text, .share_ctn, #SharePopup, .dynamiclink_author, .community_home_header, .community_home_app_shortcuts_list_header, .new_items_num, .community_home_search_title, .apphub_sectionTab, .responsive_tab_select, .community_home_sort_options, #HeaderUserBreadcrumbs, .sharedfiles_usercontrols_label, .sharedfiles_usercontrol_ctn label, [id^="sharedfiles_filterselect_"][id$="_activeoption"], #sharedfiles_filterselect_app_option_0, [id^="sharedfiles_view_option_"], [id^="sharedfiles_filterselect_display_option_"], [id^="sharedfiles_privacy_option_"], .sectionTabs, #ScreenshotManagementControlsTop, #ScreenshotManagementControlsBottom, #NoItemsContainer, #BackToTop, #imgWallLoadingPageModal, #confirmBatchModalContents, #noSelectedShotsModalContents, #privacyFailedModalContents, #confirmUnlinkAccountModalContents, #confirmShowVideoPrivacyModalContents, .video_footer_ctn, #instructions_main, .image_grid_title, .rightSectionTopTitle, .workshopBrowsePaging, .rightbox_list_option_content, #hover_user_action_history, .ugc_show_warning_image, .profile_small_header_location, .review_stat .giantNumberSubhead, .review_list h1, .review_box .header, .vote_header .hours, .vote_header .title, .early_access_review, .review_box .posted, .control_block, .dselect_container, .dropcontainer, .review_app_actions, .review_gameoptions, .responsive_review_gameoptions, .review_page_content .panel, .ratingBar, .playTime, .recommendation_date, .ratingSummary, #ReviewEdit, .review_edit_received_compensation, .review_page_content .friendBlock + div, .commentthread_comment_timestamp, .sharedfiles_item_page_header .breadcrumbs, #bannedNotification, #incompatibleNotification, .currentVisibility, .visibilityDesc, #ItemControls, #JustFavorited, .sidebar .panel .title, .sidebar .general_btn, .sidebar .rightSectionTopTitle, .detailsStatsContainerLeft, .detailsStatsContainerRight, .stats_table, .commentthread_workshop_authorbadge, #AddToCollectionDialogLoading, #AddToCollectionDialogNoEligibleCollections, .descriptionLabel, .item_text_edit_button, .ratingSection, .guideAuthors, .workshopTags, .friends_favorited_text, .commentTabs, #GuideTableOfContents, #DeveloperComments, .responsive_local_menu .btnv6_blue_hoverfade, #visibilityselect, .friendBlock .friendSmallText, .share_controls_steam, .share_controls_page_link, .market_headertip, .inventory_rightnav, #inventory_more_dselect_container, #inventory_more_droplist, .filter_ctn, #inventory_pagecontrols, .inventory_msg_content, .pending_gifts_header, #gift_error_modal_content, #gift_unpack_install_modal, .giftcard_billing_required, #billing_info_form label, #market_sell_dialog, #market_buynow_dialog, #market_removelisting_dialog, #market_advancedsearch_dialog, .market_dialog_content, .trade_protection_description, .trade_protection_example, .market_headertip_text, .profile_subpage_selector, .tradeoffer_welcome_ctn, .rightcol_controls, .newtradeoffer, .inventory_history_pagingrow, .tradehistory_date, .tradehistory_event_description, .market_header_text, .user_info, #marketBetaNoteCtn, #myMarketTabs, .market_tab_well_tab_contents, .item_market_action_button_contents, .my_market_header, .market_listing_table_message, #escrow_description, #market_search_advanced_show, .market_search_sidebar_contents, .market_search_sidebar_section_tip_small, .market_show_more_games, .market_listing_table_header, #popularItemsMore, .market_paging_summary, .market_title_text, .apphub_Chat, .apphub_Stats, .apphub_friends_who_played_recently_title, .apphub_friend_block .ellipsis, .found_helpful, .apphub_CardContentType, .fiveStar, .date_posted, .responsive_tab_control, .forum_newtopic_header, .subforum_radios_label, .subforum_radio_topics, .forum_paging_summary, .forum_topic_lastpost, .forum_pagesize_options, .forum_search_notice, .forum_subscribe_button, .rightcol_minor_text, .forum_list_postcount, .forum_list_name, .rightbox .weblink, .rightbox_content_header, .breadcrumb_current_page, .forum_topic_pinned_notice, .popup_menu_item, .forum_comment_action, .forum_audit, .commentthread_entry_autosubscribe, .topicstats_label, .forum_topic, .large_title, .steam_discussions_intro, #tab_general, #tab_games, #tab_tools, .discussions_view_more_link, #forum_list_general h2, .recent_game_discussion_count, .discussions_forumlist_header, .discussions_forumlist_topiccount, .discussions_forumlist_lastpost, .discussions_forumlist_forumname, .group_breadcrumbs, .discussions_searchSort, .discussion_search_pagingcontrols, .searchresult_forumname, #report_modal_content, .browseApps, .appInfo, .current_player_workshop_title, .current_player_workshop_link, .subscribeRSS, .commentsLink, .numRatings, .workshop_item_header .col_right, .change_note_link, .sidebar .panel, #JustSubscribed, .game_area_purchase_game h1, #updateKVTagsForm, .itemContents, .follower_tt, .commentthread_entry, .commentthread_comment_actions, .commentthread_textarea, #manage_friends_control, .profile_friends.title_bar, .profile_friends .title, #search_results_sentinvites_empty, #state_ignored_friends, #state_blocked_friends, #friends_coplay_ctn .description, #friends_coplay_ctn #friends_list > div, .manage_action, #search_text_box, #search_text_box_sent, .profile_groups, .broadcast_moderators_header, #friends_broadcast_moderators .profile_friends, .badge_details_set_favorite, .badge_empty_right, .new_items_num, .gamecards_inventorylink, .badge_friends_have_earned_label, .badge_card_to_collect_links, .badge_card_to_collect_info, .badge_card_set_text, .badge_friendwithgamecard_actions, .badge_title, .badge_card_to_collect_header, .gamecard_badge_progress, #inventory_more_trigger, #filter_control, .workshopLink, #no_items, .community_search_container h2, #PromptModalForm, .creatorsBlock .friendBlock span, #content form .formRow, #content p.greyText, #abbreviation_info, #link_info, #public_info, .group_create_btn, #ig_bottom #mainContents > .title, #ig_bottom #mainContents > .subtitle, .menu_panel, #profileBlock > div:first-child, .workshop_apps_paging_summary, .rightbox_list_option_content, .apphub_OtherSiteInfo, .screenshotAppDesc, .sidebar .rightSectionTitle, #GetMoreContentBtn, #action_wait, #NoMoreContent, #appHubLoadingPageModal, .workshop_browse_menu_area, #mainContents > .breadcrumbs, .rightbox .content > a.btn_medium, .forum_report_instructions, .responsive_tab_control > label, .forum_responsive_newtopic_action, .subforum_radio_name, .forum_newtopic_action, #hover_subscriptions, .hover_user_action_history, .forumtopic_reply_entry, .detailBox .game_area_purchase_game h1 > span, .browseAppsTitleContainer .searchApps, .parentCollectionsTitle, .parentCollectionsNumOthers'],
+		['Профиль', '.profile_summary_footer, .favorite_badge_description .xp, .btn_profile_action, .profile_in_game_header, .count_link_label, .profile_customization_editlink, .profile_customization_header, .myworkshop_playerName, .guide_showcase_author, .showcase_stat .label, .showcase_bodylabel, .games_played_title, #replay .stat_ctn, .profile_recentgame_header, .recentgame_quicklinks, .game_info_achievement_summary, .game_info_badge_description .xp, .published_file_link, .commentthread_header_label, #reportAbuseModal, .abuseOption, #profile_action_dropdown_link, #profile_action_dropdown .popup_menu_item, .profile_actions_follow, .persona_level, .profile_header_actions, #NamePopup, .profile_topfriends .friendBlock .friendSmallText, .profile_topfriends .friendBlock span, .game_info_details, .screenshot_showcase_stat, #abuseForm, .profile_small_header_location, .profile_in_game_header, .friends_nav, .profile_friends.title_bar, #manage_friends_control, #add_friends_button, #manage_friends, #search_results_empty, .state_block, .friend_last_online_text, .profile_xp_block, .profile_badges_sortoptions, .profile_badges_header_title, .profile_paging, .badge_title_stats_playtime, .badge_title_stats_drops, .how_to_get_card_drops_ctn, .card_drop_info_dialog, .badge_progress_info, .badge_title_playgame, a.btn_grey_black, .profile_customization, .profile_in_game_name, .showcase_stat[data-tooltip-text]'],
 		['React', '[data-featuretarget]'],
 		['SSR', '#StoreTemplate, #CommunityTemplate'],   // новыя старонкі (чарты, спіс жаданага, вынікі года): толькі дакладныя радкі са слоўнікаў
 	];
-	const EXCL = '[role="navigation"] a[href*="/app/"], .app_name, .tab_item_name, .tab_item_title, .persona_name, .persona, #account_pulldown, .username, .top_tag, .home_title, .discount_prices, .discount_pct, .discount_original_price, .discount_final_price, #language_dropdown, .playerAvatar, .friend_name, .info_ctn .reason .tags, .single_title, .home_content_reason a, #recommended_by_deep_dive_title a, #global_hover_content h4, #global_hover_content .app_tag, .tab_preview h2, .tab_preview .app_tag, .game_area_dlc_name, .game_purchase_price, #developers_list, .glance_tags .app_tag, a[href*="/sub/"], a[href*="/bundle/"], a[href*="/news/"], a[href*="/curator/"], a[href*="/developer/"], a[href*="/publisher/"], a[href*="/franchise/"], a[href*="/profiles/"], a[href*="/id/"], a[href*="/groups/"], [contenteditable="true"]';
+	const EXCL = '[role="navigation"] a[href*="/app/"], .app_name, .tab_item_name, .tab_item_title, .persona_name, .persona, #account_pulldown, .username, .top_tag, .home_title, .discount_prices, .discount_pct, .discount_original_price, .discount_final_price, #language_dropdown, .playerAvatar, .friend_name, .info_ctn .reason .tags, .single_title, .home_content_reason a, #recommended_by_deep_dive_title a, #global_hover_content h4, #global_hover_content .app_tag, .tab_preview h2, .tab_preview .app_tag, .game_area_dlc_name, .game_purchase_price, #developers_list, .glance_tags .app_tag, a[href*="/sub/"], a[href*="/bundle/"], a[href*="/news/app/"], a[href*="/news/group/"], a[href*="/news/post/"], a[href*="/news/?appids"], a[href*="/curator/"], a[href*="/developer/"], a[href*="/publisher/"], a[href*="/franchise/"], a[href*="/profiles/"], a[href*="/id/"], a[href*="/groups/"], [contenteditable="true"], .workshopTags a';
 	const EXCL_REACT = 'a[href*="/app/"]';
-	const EXCL_SSR = 'a[href*="/app/"], a[href*="/sub/"], a[href*="/bundle/"], a[href*="/id/"], a[href*="/profiles/"], a[href*="/news/"], input, textarea';
+	// у Супольнасці спасылкі на /app/ — гэта меню хаба і Майстэрні («Головна», «Обговорення»), не назвы гульняў
+	const EXCL_SSR = '#StoreTemplate a[href*="/app/"], a[href*="/sub/"], a[href*="/bundle/"], a[href*="/id/"], a[href*="/profiles/"], a[href*="/news/app/"], a[href*="/news/group/"], a[href*="/news/post/"], input, textarea';
 	// Супольнасць і профіль: імёны, назвы гульняў, тэксты карыстальнікаў
 	const EXCL_COMM = '.badge_card_set_title, .creatorsBlock .friendBlockContent > a, .forum_topic_name, .forum_topic_op, .searchresult_forum_link, .forum_op .content, .forum_op .topic, .commentthread_comment_author .hoverunderline, .commentthread_comment_author bdi, .apphub_friend_block .online a, .apphub_friend_block .offline a, .apphub_friend_block .in-game a, .sidebar .panel .friendBlock, .sidebar .panel .requiredItem, .tradehistory_event_description a, #gift_unpack_install_modal h2 b, .market_listing_item_name, .market_listing_game_name, .market_headertip a.market_headertip_item, [id^="guideSectionSelection_"]:not(#guideSectionSelection_0):not(#guideSectionSelection_-1), [id^="sharedfiles_filterselect_app_option_"]:not(#sharedfiles_filterselect_app_option_0), q.ellipsis, .workshopItemTitle, .review_box .content, .apphub_CardTextContent, .blotter_author_block a, .blotter_daily_rollup_line a, .blotter_voters_names a, .blotter_gamepurchase_details a, .blotter_gamepurchase_text, .dynamiclink_name, .dynamiclink_description, .dynamiclink_authorname, .commentthread_comment_text, .commentthread_comment_author, .guide_showcase_title, .favorite_badge_description .name, .game_name, .responsive_body_text, .blotter_screenshot_title, bdi, .actual_persona_name, .persona_name:not(.persona_level), .profile_summary, .showcase_notes, .showcase_item_detail_title, textarea, input, [contenteditable="true"]';
 	const isComm = (z: string) => z === 'Сообщество' || z === 'Профиль';
 	// Выключэнні з выключэнняў: службовы тэкст усярэдзіне блокаў з імёнамі (статус, дата, акно імёнаў)
-	const INCL_COMM = '.apphub_CardTextContent .date_posted, .apphub_CardTextContent .received_compensation, .apphub_CardTextContent .early_access_review, #NamePopup, #abuseForm, .commentthread_comment_timestamp, .friendSmallText, .commentthread_comment_actions';
+	const INCL_COMM = '.forum_audit, .apphub_CardTextContent .date_posted, .apphub_CardTextContent .received_compensation, .apphub_CardTextContent .early_access_review, #NamePopup, #abuseForm, .commentthread_comment_timestamp, .friendSmallText, .commentthread_comment_actions';
 	const excluded = (el: Element, z: string) => {
 		if (el.closest(HOME_LABELS)) return false; // службовы загаловак, а не назва гульні
 		if (el.closest('.community_recommendations_block .view_more')) return false; // «Читать дальше» — спасылка на профіль, але тэкст службовы
@@ -282,7 +292,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// Выключэнне — толькі службовыя часткі ўнутры іх (INCL_COMM: дата, «Прадукт атрыманы бясплатна» і г.д.).
 	const USER = '.commentthread_comment_text, .commentthread_comment_author, .forum_op .content, .forum_op .topic, .forum_topic_name, .forum_topic_op, .searchresult_forum_link, .review_box .content, .apphub_CardTextContent, .profile_summary, .showcase_notes, .blotter_gamepurchase_text, .dynamiclink_name, .dynamiclink_description, .dynamiclink_authorname, .workshopItemTitle, .guide_showcase_title, .blotter_screenshot_title, .actual_persona_name, .persona_name:not(.persona_level), .market_listing_item_name, bdi';
 	const userText = (el: Element) => !!el.closest(USER) && !el.closest(INCL_COMM);
-	const DATES = '.forum_topic_lastpost, .discussions_forumlist_lastpost span, .date_posted, .tradehistory_date, .commentthread_comment_timestamp, .detailsStatsContainerRight, .recommendation_date, .review_box .posted, #global_hover_content .hover_release span, .tab_item_release_date, .top_new_releases_date, .release_date .date, #appHeaderGridContainer .grid_content';
+	const DATES = '.topicstats_value, .forum_audit > span, .forum_topic_lastpost, .discussions_forumlist_lastpost span, .date_posted, .tradehistory_date, .commentthread_comment_timestamp, .detailsStatsContainerRight, .recommendation_date, .review_box .posted, #global_hover_content .hover_release span, .tab_item_release_date, .top_new_releases_date, .release_date .date, #appHeaderGridContainer .grid_content';
 	const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE|PRE)$/;
 	const SKIPSEL = 'script, style, textarea, input, noscript, code, pre';
 	// Элемент (або яго продак) — код, поле ўводу або рэдагаванае карыстальнікам месца: не чапаем
@@ -333,7 +343,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// --- 3. Тэгі: па ID. Назвы тэгаў на мове старонкі бярэм у самога Steam (/tagdata/populartags).
 	const LANGN = ['', 'english', 'russian', 'ukrainian', 'polish'][col] || '';
 	let TN: Record<string, string> | null = null;
-	const TAGSEL = 'a[href*="/tag/"], a[href*="/tags/"], .app_tag, .top_tag, .deep_dive_tag, .info_ctn .reason .tags span, .tab_preview .app_tag, #global_hover_content .app_tag';
+	const TAGSEL = '.tag_browse_tag, a[href*="/tag/"], a[href*="/tags/"], .app_tag, .top_tag, .deep_dive_tag, .info_ctn .reason .tags span, .tab_preview .app_tag, #global_hover_content .app_tag';
 	function buildTN(list: { tagid: number; name: string }[]) {
 		const m: Record<string, string> = TN || Object.create(null);
 		for (const t of list) { const be = TB[String(t.tagid)]; if (be && t.name) m[t.name.trim().toLowerCase()] = be; }
@@ -350,7 +360,10 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		}
 		return TNA![k] || null;
 	}
-	const tagName = (v: string): string | null => { const k = v.trim().toLowerCase(); return (TN && TN[k]) || tagAny(k); };
+	// Майстэрня: меткі там свае (тэхнічныя «maps», «rpg», «weapons»), і нават у перакладных
+	// інтэрфейсах Steam яны застаюцца як ёсць. Назвы тэгаў Крамы да іх не ўжываем.
+	const NO_TAGS = location.hostname === 'steamcommunity.com' && /^\/(workshop\/|app\/\d+\/workshop|id\/[^/]+\/myworkshopfiles|profiles\/\d+\/myworkshopfiles|sharedfiles\/(?!filedetails))/.test(location.pathname);
+	const tagName = (v: string): string | null => { if (NO_TAGS) return null; const k = v.trim().toLowerCase(); return (TN && TN[k]) || tagAny(k); };
 	// Шаблоны з назвай меткі («Гульні: %1$s», «Бо вы гуляеце ў гульні з меткай «%1$s»»): Steam бярэ ўжо перакладзены
 	// шаблон, але падстаўляе ў яго назву меткі на мове інтэрфейсу — перакладаем гэтую назву.
 	const TAG_TPL: [RegExp, string][] = [];
@@ -399,6 +412,28 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		for (const x of parts) { const r = zd1(ZD[z], x, p) ?? zd1(ZD['React'], x, p) ?? zd1(ZD['Общее'], x, p); if (r === null) return null; out.push(r); }
 		return out.join(', ');
 	}
+	// Спіс праз коску з назвамі жанраў або метак («Экшены, Приключенческие игры, Ролевые игры») —
+	// перакладаем, толькі калі вядомая кожная частка.
+	function genreList(t: string, z: string, p: Element): string | null {
+		const parts = t.split(/,\s*/);
+		const out: string[] = [];
+		for (const x of parts) {
+			const r = zd1(ZD[z], x, p) ?? zd1(ZD['Шапка'], x, p) ?? zd1(ZD['Общее'], x, p) ?? zd1(ZD['React'], x, p) ?? tagName(x);
+			if (r === null || r.indexOf('%') >= 0) return null;
+			out.push(r);
+		}
+		return out.join(', ');
+	}
+	// Мовы ў спісе праз коску на старонках набораў («английский, французский, …»): асобны раздзел слоўніка
+	// «Языки» (з малой літары, без уплыву на іншыя месцы старонкі)
+	function langList(t: string, p: Element): string | null {
+		const zd = ZD['Языки'];
+		if (!zd) return null;
+		const parts = t.split(/,\s*/);
+		const out: string[] = [];
+		for (const x of parts) { const r = zd1(zd, x, p); if (r === null) return null; out.push(r); }
+		return out.join(', ');
+	}
 	function trText(t: string, z: string, p: Element): string | null {
 		t = t.replace(/\s+/g, ' ');
 		// Загаловак блока на галоўнай перакладаем толькі цалкам: «CRIME GAMES» па частках
@@ -412,9 +447,10 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			if (u) return u;
 		}
 		if (p.closest(ITEMINFO)) { const ri = itemTr(t, p); if (ri) return ri; }
-		const r1 = zd1(ZD[z], t, p);
+		// новыя старонкі: дакладны радок з ID важнейшы за шаблоны з падстаноўкай («Найпопулярніші %1$s»)
+		if (z === 'SSR') { const ex0 = ZD[z] && OG.call(ZD[z].exact, t); if (ex0) return ex0; const rv0 = RV[h(t)]; if (rv0) return rv0; }
+		const r1 = zd1(isComm(z) && ZD_COMM[z] ? ZD_COMM[z] : ZD[z], t, p);
 		if (r1 !== null) return r1;
-		if (isComm(z)) { const rz = zd1(ZD[z === 'Сообщество' ? 'Профиль' : 'Сообщество'], t, p); if (rz !== null) return rz; }
 		const r2 = zd1(ZD['Общее'], t, p);   // радкі, што дзейнічаюць ва ўсіх зонах
 		if (r2 !== null) return r2;
 		const rv = RV[h(t)];
@@ -427,6 +463,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if ((z === 'SSR' && (p.tagName === 'BUTTON' || p.tagName === 'A' || p.closest('[role="option"]') || (p.childElementCount === 0 && !p.closest('.ImpressionTrackedElement')))) || (z === 'React' && p.closest('foreignObject'))) { const tg = tagName(t); if (tg) return tg; }
 		// блок узроставага рэйтынгу: спіс праз коску («Внутриигровые покупки, Внутриигровой чат»)
 		if (p.closest(RATING)) { const rl = listTr(t, z, p); if (rl) return rl; }
+		if (p.closest('body.sub .tab_item_details, body.sub .details_block')) { const gl = genreList(t, z, p); if (gl) return gl; }
 		// у React — толькі тэкст з лічбамі (каляндар), каб не чапаць назвы
 		if (z === 'SSR' || z === 'Главная' || (z === 'React' && /\d/.test(t)) || p.closest(DATES)) { const d = dateTr(t); if (d !== t) return d; }
 		return null;
@@ -435,6 +472,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// Шукаем іх без уліку рэгістра сярод радкоў слоўніка і назваў тэгаў, вяртаем таксама вялікімі.
 	let UPPER: Map<string, string> | null = null;
 	function upperTr(t: string): string | null {
+		if (NO_TAGS) return null;
 		if (t !== t.toUpperCase() || t === t.toLowerCase()) return null;
 		if (!UPPER) {
 			UPPER = new Map();
@@ -572,7 +610,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	}
 	// Службовыя абзацы, разбітыя разметкай. Увесь пераклад кладзём у вузел спасылкі (каб яна засталася
 	// націскальнай), астатнія вузлы ачышчаем.
-	const BLOCKS = '.recommendation_reasons p.reason';
+	const BLOCKS = '.recommendation_reasons p.reason, a.commentthread_allcommentslink';
 	function fixBlock(bl: Element): boolean {
 		const nodes: Text[] = [];
 		const tw = document.createTreeWalker(bl, NodeFilter.SHOW_TEXT);
@@ -585,6 +623,17 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (!z || excluded(bl, z)) return false;
 		const be = trText(full, z, bl);
 		if (!be || be === full) return false;
+		// лічба ва ўласным элеменце («Усе каментарыі (<span id=…totalcount>54</span>)»): Steam сам абнаўляе гэты span,
+		// таму пакідаем яго на месцы і раскладваем пераклад вакол яго
+		const ni = nodes.findIndex((m) => m.parentElement !== bl && /^\d[\d\s.,]*$/.test((m.nodeValue || '').trim()));
+		if (ni >= 0) {
+			const v = (nodes[ni].nodeValue || '').trim(), at = be.indexOf(v);
+			const pre = at >= 0 ? be.slice(0, at) : '', post = at >= 0 ? be.slice(at + v.length) : '';
+			if (at >= 0 && be.indexOf(v, at + 1) < 0 && (ni > 0 || !pre.trim()) && (ni < nodes.length - 1 || !post.trim())) {
+				nodes.forEach((m, i) => { if (i !== ni) writeText(m, i === ni - 1 ? pre : i === ni + 1 ? post : ''); });
+				return true;
+			}
+		}
 		let k = nodes.findIndex((m) => !!(m.parentElement && m.parentElement.closest('a')));
 		if (k < 0) k = 0;
 		nodes.forEach((m, i) => writeText(m, i === k ? be : ''));
@@ -598,7 +647,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (t.length < 2 || !/\p{L}/u.test(t)) return;
 		const p = n.parentElement;
 		if (!p || skipEl(p) || userText(p)) return;
-		if (TN && p.closest(TAGSEL)) {
+		if (TN && p.closest(TAGSEL) && !p.closest('.workshopTags')) {
 			const tb = trTag(raw);
 			if (tb && tb !== raw) { writeText(n, tb); return; }
 			// не назва тэга (загаловак блока «Игры с меткой «4X»», «Паказаць усе меткі») — далей па зоне
@@ -620,6 +669,13 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			const tr = ls.map((x) => { const k = x.trim(); return k ? zd1(ZD['React'], k, p) : ''; });
 			if (tr.every((x, i) => x !== null) && tr.some((x, i) => x !== ls[i].trim())) { writeText(n, ls.map((x, i) => x.replace(x.trim(), tr[i] as string)).join('\n')); return; }
 		}
+		// апісанне набору, складзенае з некалькіх вузлоў («<span>Калекцыя сабрана цалкам!</span> Усе тавары …»):
+		// тэкст проста ў абзацы .package_contents (спасылкі на гульні ўнутры — асобныя элементы, іх не чапаем)
+		if (p.matches('.package_contents') && !userText(p)) { const pb = trText(t, 'Страница игры', p); if (pb && pb !== t) { writeText(n, raw.replace(t, pb)); return; } }
+		// старонкі набораў: мовы праз коску
+		if (p.closest('.language_list')) { const ll = langList(t, p); if (ll && ll !== t) { writeText(n, raw.replace(t, ll)); return; } }
+		// «Free to Play» на месцы кошту (капсулы на галоўнай, спісы): кошт мы не чапаем, а гэты радок — так
+		if (p.closest('.discount_final_price') && !/\d/.test(t) && ZD['Общее']) { let fr = OG.call(ZD['Общее'].exact, t); if (fr === 'Бясплатная гульня') fr = 'Бясплатна'; /* на месцы цаны */ if (fr && fr.indexOf('%') < 0) { writeText(n, raw.replace(t, fr)); return; } }
 		const z = zoneOf(p);
 		if (!z) return;
 		if (excluded(p, z)) {
@@ -632,6 +688,15 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		const be = trText(t, z, p);
 		if (!be || be === t) return;
 		writeText(n, raw.replace(t, be));
+		if (p.classList.contains('guide_home_category_name')) fitGuideCat(p);
+	}
+	// плітка катэгорыі на старонцы дапаможнікаў мае фіксаваную вышыню 56px, а назва па-беларуску бывае ў два радкі:
+	// сціскаем міжрадковы інтэрвал, каб назва і «Дапаможнікаў: N» уваходзілі ў плітку (style праз CSSOM — CSP не замінае)
+	function fitGuideCat(nm: HTMLElement) {
+		nm.style.lineHeight = '17px';
+		nm.style.paddingTop = '4px';
+		const c = nm.parentElement && nm.parentElement.querySelector('.guide_home_category_count') as HTMLElement | null;
+		if (c) c.style.lineHeight = '16px';
 	}
 	function fixNode(n: Node | null) {
 		if (!n || !col) return;
@@ -660,7 +725,9 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		const z = zoneOf(e);
 		// у полі ўводу перакладаем толькі падказку (placeholder), пра выключэнні пытаемся ў бацькі
 		const ee = (a === 'placeholder' && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.parentElement) ? e.parentElement : e;
-		if (!z || excluded(ee, z)) return;
+		// падказка на зніжцы набору: сам элемент са зніжкай выключаны (лічбы), але падказка — службовы тэкст
+		const discTip = a === 'data-tooltip-text' && !!e.closest('.discount_pct, .bundle_base_discount');
+		if (!z || (!discTip && excluded(ee, z))) return;
 		if (!(a === 'placeholder' && ee !== e) && (skipEl(e) || userText(e))) return;
 		const be = trText(t, z, e);
 		if (!be || be === t) return;
@@ -680,7 +747,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// («Search for friends»). Калі такую падказку можна перакласці, робім з яе
 	// сапраўдны placeholder: інакш поле не ачышчалася б пры фокусе.
 	// Палі, дзе тую ж «падказку ў value» вешае JS старонкі (без атрыбута onfocus)
-	const FAKE_IDS = '#appHubsSearchText, #SearchPlayers';
+	const FAKE_IDS = '#appHubsSearchText, #SearchPlayers, #workshopSearchText';
 	function fixFake(e: Element) {
 		const i = e as HTMLInputElement;
 		if (i.tagName !== 'INPUT' || !/^(text|search)$/i.test(i.type || 'text')) return;

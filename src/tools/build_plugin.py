@@ -68,7 +68,7 @@ VERIFY_PS1 = os.path.join(DOCS_DIR, "verify_release.ps1")
 CRYPTO_REQ = "cryptography>=42"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)    # аднолькавая дата файлаў у архівах: той жа змест -> той жа архіў
 
-VERSION = "0.8.3"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+VERSION = "0.8.4"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
 PLUGIN_ID = "by.dzedahey.steam-be"          # не менять: по нему Millennium узнаёт плагин
 PLUGIN_NAME = "Steam па-беларуску by Dzed Ahey"
 PLUGIN_DESC = "Неафіцыйны беларускі пераклад кліента, крамы і супольнасці Steam. Аўтар: Dzed Ahey."
@@ -88,9 +88,13 @@ EXTRA_HASHES = os.path.join(ROOT, "tools", "client_extra_hashes.json")
 LAST_STATS = os.path.join(BUILD, "last_stats.json")
 OPENPYXL_REQ = "openpyxl>=3.1,<4"
 COMM_SSR_SHEETS = ["web_comm_ssr", "web_shared"]
+SSR_TPL_SHEETS = ["web_comm_workshop", "web_comm_ssr", "web_store_new", "web_comm_market_new", "web_comm_edit"]
+PH_RE = re.compile(r"%\d\$s")
 
 # Строки словаря, которые действуют только внутри определённого элемента страницы
 DICT_SELS = {
+    # 0.8.4: «Дадаць $5.00 USD» на старонцы папаўнення кашалька
+    'dict.v084.a21': '.addfunds_area_purchase_game h1',
     # загалоўкі раздзелаў распродажу з назвай меткі
     'dict.ssr.tag01': '.SaleSectionLabelCtn',
     'dict.ssr.tag02': '.SaleSectionLabelCtn',
@@ -305,6 +309,22 @@ def build_dict_pack(book, warnings):
         src = [(x or "").strip() if isinstance(x, str) else ("" if x is None else str(x)) for x in (en, ru, uk, pl)]
         check_row("web_dict", _id or "?", src, str(be).strip(), warnings)
         D[zone].append([str(be).strip()] + src + [DICT_SELS.get(_id, ""), DICT_PLUS1.get(_id, [])])
+    # Новыя старонкі (SSR): сервер прысылае ўжо гатовы тэкст, і радок з падстаноўкай («Майстэрня Steam для %1$s»)
+    # па адбітку не знайсці. Таму шаблоны з лістоў новых старонак дадаюцца ў зону SSR як шаблоны слоўніка.
+    # Толькі з дастатковым пастаянным тэкстам (не менш за 8 літар) і без разметкі <1>…</1>.
+    have = {tuple(x[1:5]) for x in D.get("SSR", [])}
+    for sheet in SSR_TPL_SHEETS:
+        for r in book.get(sheet, [])[1:]:
+            if len(r) < 7 or not r[1] or r[6] is None or not str(r[6]).strip():
+                continue
+            src = [(x or "").strip() if isinstance(x, str) else "" for x in r[2:6]]
+            if not any(PH_RE.search(x) for x in src):
+                continue
+            src = [x if (PH_RE.search(x) and "<" not in x and len(re.sub(r"[^\w]", "", PH_RE.sub("", x))) >= 8) else "" for x in src]
+            if not any(src) or tuple(src) in have:
+                continue
+            have.add(tuple(src))
+            D["SSR"].append([str(r[6]).strip()] + src + ["", []])
     return D
 
 
@@ -538,12 +558,25 @@ def generate(book, problems, warnings):
     def enc(p, mime):
         return "data:%s;base64,%s" % (mime, base64.b64encode(open(p, "rb").read()).decode("ascii"))
 
+    # Банеры, што ўжо не патрэбныя, можна не выдаляць, а ўпісаць іх id у banners\выключаныя.txt
+    # (па адным у радку; тэкст пасля # — каментарый). Такія банеры ў зборку не трапляюць.
+    off = set()
+    offp = os.path.join(bdir, "выключаныя.txt")
+    if os.path.exists(offp):
+        for ln in open(offp, encoding="utf-8-sig"):
+            ln = ln.split("#", 1)[0].strip()
+            if ln:
+                off.add(ln)
+    blist = []
     if os.path.isdir(bdir):
         for fn in sorted(os.listdir(bdir)):
             m = re.match(r"^(takeunder_)?([0-9a-f]+)\.jpg$", fn)
             if not m:
                 continue
             pre, bid = m.group(1) or "", m.group(2)
+            if bid in off:
+                continue
+            blist.append("%s%s (файл ад %s)" % ("паласа " if pre else "вялікі ", bid, time.strftime("%d.%m.%Y", time.localtime(os.path.getmtime(os.path.join(bdir, fn))))))
             d = os.path.join(bdir, fn)
             mob = os.path.join(bdir, pre + bid + "_mobile.jpg")
             b = {"id": bid, "k": "takeunder" if pre else "frontpage", "d": enc(d, "image/jpeg"),
@@ -556,6 +589,8 @@ def generate(book, problems, warnings):
             banners.append(b)
     write_text(os.path.join(wv, "bannerpack.json"), dump(banners))
     stats["банеры галоўнай"] = len(banners)
+    # нагадванне пры кожнай зборцы: якія банеры зашытыя ў гэтую версію
+    print("Банеры ў зборцы (непатрэбныя — у banners\\выключаныя.txt):" + ("".join("\n  - " + x for x in blist) if blist else " няма"))
     write_text(os.path.join(wv, "tagspack.json"), dump(T))
     write_text(os.path.join(wv, "tagnames.json"), dump(N))
 
