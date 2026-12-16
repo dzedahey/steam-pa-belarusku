@@ -68,10 +68,10 @@ VERIFY_PS1 = os.path.join(DOCS_DIR, "verify_release.ps1")
 CRYPTO_REQ = "cryptography>=42"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)    # аднолькавая дата файлаў у архівах: той жа змест -> той жа архіў
 
-VERSION = "0.8.4"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+VERSION = "0.8.5"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
 PLUGIN_ID = "by.dzedahey.steam-be"          # не менять: по нему Millennium узнаёт плагин
 PLUGIN_NAME = "Steam па-беларуску by Dzed Ahey"
-PLUGIN_DESC = "Неафіцыйны беларускі пераклад кліента, крамы і супольнасці Steam. Аўтар: Dzed Ahey."
+PLUGIN_DESC = "Неафіцыйны беларускі пераклад кліента, Крамы, Супольнасці і інтэрфейсу Падтрымкі Steam. Аўтар: Dzed Ahey. Для юрыдычных тэкстаў і зваротаў у Падтрымку Steam часова выключайце плагін і карыстайцеся арыгіналамі Valve."
 STAR_NAME = PLUGIN_ID + ".star"
 STAR_B64 = STAR_NAME + ".b64"     # больш не выкарыстоўваецца (стары фармат); выдаляецца з build\\github
 NAME_PREFIX = "Steam_pa-belarusku_v"
@@ -587,8 +587,15 @@ def generate(book, problems, warnings):
                     b["v"] = enc(v, "video/webm")
                     b["vm"] = enc(vm if os.path.exists(vm) else v, "video/webm")
             banners.append(b)
+    remote_hero = os.path.join(bdir, "remoteplay_header.png")
+    if os.path.isfile(remote_hero):
+        remote = {"id": "remoteplay", "k": "remoteplay", "d": enc(remote_hero, "image/png"), "m": ""}
+        remote_link = os.path.join(bdir, "remoteplay_link.png")
+        if os.path.isfile(remote_link):
+            remote["link"] = enc(remote_link, "image/png")
+        banners.append(remote)
     write_text(os.path.join(wv, "bannerpack.json"), dump(banners))
-    stats["банеры галоўнай"] = len(banners)
+    stats["банеры галоўнай"] = len(blist)
     # нагадванне пры кожнай зборцы: якія банеры зашытыя ў гэтую версію
     print("Банеры ў зборцы (непатрэбныя — у banners\\выключаныя.txt):" + ("".join("\n  - " + x for x in blist) if blist else " няма"))
     write_text(os.path.join(wv, "tagspack.json"), dump(T))

@@ -18,16 +18,17 @@ import DICT from './dictpack.json';
 import TAGS from './tagspack.json';
 import TAGNAMES from './tagnames.json';
 import BANNERS from './bannerpack.json';
+import SCOPED from './scoped.json';
 
 const LOG = '[steam-be web]';
 const T1 = performance.now();   // слоўнікі разабраныя, пачынаецца код плагіна
 
-function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB: Record<string, string>, TNM: Record<string, Record<string, number>>, TM: any) {
+function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB: Record<string, string>, TNM: Record<string, Record<string, number>>, scoped: Record<string, [string, string, string[], string][]>, TM: any, remoteArt: boolean[] = []) {
 	const tMain = performance.now();
 	const LOG = '[steam-be web]';   // асобна: гэты код выконваецца ўжо ў самой старонцы
 	const w = window as any;
 	if (w.__beWeb) return;
-	const S: any = (w.__beWeb = { v: '0.8.4', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
+	const S: any = (w.__beWeb = { v: '0.8.5', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
 	const TIME: any = (w.__beTime = Object.assign({}, TM || {}, { main: tMain }));
 	const HO = Object.prototype.hasOwnProperty;
 	const h = (s: string) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return (x % 2176782336).toString(36); };
@@ -182,6 +183,12 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		return null;
 	}
 	const mon = (w: string) => { for (const [re, i] of MON) if (re.test(w)) return i; return -1; };
+	function replayMonthLabel(value: string): string | null {
+		const label = value.trim();
+		let month = mon(label);
+		if (month < 0) month = mon(label.replace(/\.$/u, ''));
+		return month < 0 ? null : month === 4 ? 'май' : BE_SHORT[month];
+	}
 	function dateTr(v: string): string {
 		const t = v.trim();
 		const w0 = wdTr(t); if (w0) return v.replace(t, w0);
@@ -217,12 +224,136 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (m) { const i = mon(m[1]); if (i >= 0) { const n = BE_NOM[i]; return v.replace(t, (/^\p{Lu}/u.test(m[1]) ? n[0].toUpperCase() + n.slice(1) : n) + ' ' + m[2]); } }
 		return v;
 	}
+
+	// Рэзервовы пераклад службовых радкоў. Кожнае правіла патрабуе супадзення
+	// адраса, самога элемента і поўнага тэкставага вузла ці атрыбута.
+	const path = location.pathname.replace(/\/$/, '');
+	const replayPage = location.hostname === 'store.steampowered.com' && /^\/replay\/(?:my|\d+)(?:\/\d{4})?$/.test(path);
+	const scopes: string[] = [];
+	if (location.hostname === 'store.steampowered.com') {
+		if (col && replayPage) {
+			// Загалоўкі Replay патрабуюць тоўстай гарнітуры з беларускімі літарамі.
+			const style = document.createElement('style');
+			style.textContent = `
+				:is(.JaQ-T-PjTIE-, .f5HUQVPUdec-) {
+					font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
+				}
+				:is(.JaQ-T-PjTIE-, .f5HUQVPUdec-) > * {
+					font-family: "Motiva Sans", "Motiva Sans fallback", sans-serif;
+				}
+			`;
+			(document.head || document.documentElement).appendChild(style);
+		}
+		scopes.push('store');
+		if (path === '') scopes.push('home');
+		else if (/^\/app\/\d+(?:\/[^/]+)?$/.test(path)) scopes.push('app');
+		else if (path === '/explore/new') scopes.push('new');
+		else if (path === '/explore/upcoming') scopes.push('up');
+		else if (/^\/recommended\/morelike\/(?:app|bundle|sub)\/\d+$/.test(path)) scopes.push('similar');
+		else if (/^\/communityrecommendations(?:\/trendingreviews)?$/.test(path)) scopes.push('recs');
+		else if (path === '/search') scopes.push('search');
+		else if (path === '/recommended/friendactivity') scopes.push('friends');
+		else if (path === '/dlcforyou') scopes.push('dlc');
+		else if (path === '/remoteplay_hub') scopes.push('remote');
+		else if (path === '/remoteplay') scopes.push('remote-detail');
+		else if (path === '/greatondeck') scopes.push('deck');
+		else if (path === '/demos') scopes.push('demos');
+		else if (path === '/gifts') scopes.push('gifts');
+		else if (/^(?:\/wishlist(?:\/.*)?|\/(?:id|profiles)\/[^/]+\/wishlist)$/.test(path)) scopes.push('wishlist');
+		else if (/^\/checkout(?:\/|$)/.test(path)) scopes.push('checkout');
+		else if (path === '/charts') scopes.push('charts');
+		else if (/^\/curators(?:\/(?:home|mycurators|recommendedcurators|topcurators|aboutcurators))?$/.test(path)) scopes.push('curators');
+		else if (/^\/(?:curator|developer|publisher|franchise)\/[^/]+(?:\/(?:lists|list\/\d+|about|news))?$/.test(path)) scopes.push('creator');
+		if (/^\/dlc\/\d+(?:\/[^/]+)?(?:\/lists(?:\/list\/\d+)?)?$/.test(path)) scopes.push('dlc-catalog');
+		if (path === '/specials') scopes.push('specials');
+		if (path === '/sale/alawarpublishersale2026') scopes.push('alawar-sale');
+		if (path === '/developer/goblinz_publishing') scopes.push('goblinz-creator');
+		if (/^\/account(?:\/|$)/.test(path)) scopes.push('account');
+		if (/^\/phone\/(?:manage|edit)$/.test(path)) scopes.push('account-phone');
+		if (path === '/twofactor/manage') scopes.push('account-steamguard');
+		if (path === '/account/languagepreferences') scopes.push('account-language');
+		if (path === '/account/preferences') scopes.push('account-preferences');
+		if (path === '/account/gatedaccess') scopes.push('account-playtests');
+	} else if (location.hostname === 'checkout.steampowered.com') {
+		scopes.push('checkout');
+	} else if (location.hostname === 'steamcommunity.com') {
+		scopes.push('community-profile-widget');
+		if (path === '/discussions') scopes.push('forums-game-list');
+		if (/^\/app\/\d+(?:\/discussions(?:\/.*)?)?$/.test(path)) scopes.push('discussion-navigation');
+		if (path === '/market') scopes.push('market-index');
+		if (/^\/(?:id|profiles)\/[^/]+$/.test(path)) scopes.push('profile-badge');
+		if (/^\/app\/\d+\/(?:videos|screenshots|images|reviews)$/.test(path)) scopes.push('hub');
+		if (/^\/(?:(?:id|profiles)\/[^/]+\/home|my\/(?:home|activity)|home|activity)$/.test(path)) scopes.push('activity');
+	}
+	const supportHost = location.hostname === 'help.steampowered.com';
+	const articleCode = supportHost ? path.match(/^\/(?:[a-z-]+\/)?faqs\/view\/([a-f0-9-]+)$/i)?.[1].toUpperCase() : undefined;
+	if (supportHost) scopes.push('support-wizard');
+	if (supportHost && /^\/(?:[a-z-]+\/)?accountdata(?:\/|$)/i.test(path)) scopes.push('support-accountdata');
+	if (supportHost && /^\/(?:[a-z-]+\/)?(?:login|wizard\/login)$/i.test(path)) scopes.push('support-login');
+	if (articleCode) {
+		scopes.unshift('support-faq-' + articleCode.toLowerCase());
+		scopes.push('support-faq-ui');
+	}
+	const accountColumns = [col, ...[1, 2, 3, 4].filter((c) => c !== col)];
+	const accountNavigationDict = scopes.includes('account') ? mkZD(D['Аккаунт'] || [], accountColumns) : null;
+	const accountLanguageDict = scopes.includes('account-language') ? mkZD(D['Языки'] || [], accountColumns) : undefined;
+	const ACCOUNT_PREFS_EXCLUDED = '#global_header, #footer, .store_header_ctn, #store_header, .responsive_store_nav, #responsive_page_menu, [data-featuretarget^="store-menu"], .app_tag, .tag_name, .tag_dynamic, [data-tagid], [data-tag-id], .match, .custom_word, .custom_word_list, .game_name, .app_name, a[href*="/app/"], a[href*="/bundle/"], a[href*="/sub/"]';
+	const scopedRules = scopes.flatMap((scope) => (scoped[scope] || []).map(([sel, kind, originals, be]) => ({
+		sel: scope === 'account-preferences' ? `:is(${sel}):not(:is(${ACCOUNT_PREFS_EXCLUDED}, :is(${ACCOUNT_PREFS_EXCLUDED}) *))` : sel,
+		kind, be,
+		exact: originals.filter((s) => !s.includes('%1$s')),
+		patterns: originals.filter((s) => s.includes('%1$s')).map((s) => {
+			const keys: string[] = [];
+			const numeric = kind === 'number' || kind === 'data-tooltip-html' || kind === 'tooltip-line';
+			const body = s.split(/(%\d\$s)/).map((part) => {
+				if (!/^%\d\$s$/.test(part)) return esc(part);
+				keys.push(part);
+				if (numeric) return '(\\d+(?:[ .,]\\d+)*)';
+				if (kind === 'language-tooltip') return '([^<>]+?)';
+				if (kind === 'masked-card') return part === '%1$s' ? '([a-zA-Z][a-zA-Z .-]{0,32})' : '(\\d{2,4})';
+				return '(.+?)';
+			}).join('');
+			return { re: new RegExp('^' + body + '$'), keys };
+		}),
+	})));
+	const hasScopedHashes = scopedRules.some((rule) => rule.kind === 'hash-text');
+	function scopedText(p: Element, text: string, attr = ''): string | null {
+		if (!scopedRules.length) return null;
+		const current = text.replace(/\s+/g, ' ');
+		const fingerprint = !attr && hasScopedHashes ? h(current) : '';
+		for (const r of scopedRules) {
+			if (r.kind === 'hash-text') {
+				if (fingerprint && r.exact.includes(fingerprint) && p.matches(r.sel)) return r.be;
+				continue;
+			}
+			if (attr ? r.kind !== attr : !['text', 'number', 'date', 'punctuation', 'masked-card', 'review-score'].includes(r.kind)) continue;
+			if (r.exact.includes(current) && p.matches(r.sel)) return r.be;
+			for (const { re, keys } of r.patterns) {
+				const m = current.match(re);
+				if (!m || !p.matches(r.sel)) continue;
+				if (r.kind === 'date') {
+					const index = keys.indexOf('%1$s') + 1;
+					const date = dateTr(m[index]);
+					if (date === m[index]) continue;
+					m[index] = date;
+				}
+				if (r.kind === 'language-tooltip') {
+					return r.be.replace('%1$s', () => langList(m[1], p) ?? m[1]);
+				}
+				return r.be.replace(/%\d\$s/g, (key) => m[keys.indexOf(key) + 1]);
+			}
+		}
+		return null;
+	}
 	// 2c'. Даты, якія старонка фармуе праз toLocaleDateString (новыя старонкі Супольнасці)
 	if (col) {
 		const OLD = Date.prototype.toLocaleDateString;
 		Date.prototype.toLocaleDateString = function (this: Date, ...a: any[]) {
 			const r = OLD.apply(this, a as any);
-			try { return dateTr(r); } catch (e) { return r; }
+			try {
+				const month = replayPage && a[1]?.month === 'short' ? replayMonthLabel(r) : null;
+				return month ?? dateTr(r);
+			} catch (e) { return r; }
 		};
 		const OLDS = Date.prototype.toLocaleString;
 		Date.prototype.toLocaleString = function (this: Date, ...a: any[]) {
@@ -291,7 +422,12 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// ні ў адной зоне і ні адным спосабам (поўны радок, складзены блок, загаловак, дакладнае супадзенне).
 	// Выключэнне — толькі службовыя часткі ўнутры іх (INCL_COMM: дата, «Прадукт атрыманы бясплатна» і г.д.).
 	const USER = '.commentthread_comment_text, .commentthread_comment_author, .forum_op .content, .forum_op .topic, .forum_topic_name, .forum_topic_op, .searchresult_forum_link, .review_box .content, .apphub_CardTextContent, .profile_summary, .showcase_notes, .blotter_gamepurchase_text, .dynamiclink_name, .dynamiclink_description, .dynamiclink_authorname, .workshopItemTitle, .guide_showcase_title, .blotter_screenshot_title, .actual_persona_name, .persona_name:not(.persona_level), .market_listing_item_name, bdi';
-	const userText = (el: Element) => !!el.closest(USER) && !el.closest(INCL_COMM);
+	// У новых картках тэкст назвы і апісання аддзелены ад ацэнкі і даты.
+	const STORE_ITEM_COPY = '.io6uTUtzW-A-, ._8UjVVV-S-j8-';
+	const userText = (el: Element) => !!el.closest(STORE_ITEM_COPY)
+		|| (supportHost && !!el.closest('a:is([href*="/HelpWithGame/?"],[href*="/HelpWithGame?"])[href*="appid="], .help_purchase_item, .help_request_message, .help_request_comment, [contenteditable]'))
+		|| (scopes.includes('friends') && !!el.closest('.recommendation_row .content, .recommendation_detail .quote, .recommendation_area .quote'))
+		|| (!!el.closest(USER) && !el.closest(INCL_COMM));
 	const DATES = '.topicstats_value, .forum_audit > span, .forum_topic_lastpost, .discussions_forumlist_lastpost span, .date_posted, .tradehistory_date, .commentthread_comment_timestamp, .detailsStatsContainerRight, .recommendation_date, .review_box .posted, #global_hover_content .hover_release span, .tab_item_release_date, .top_new_releases_date, .release_date .date, #appHeaderGridContainer .grid_content';
 	const SKIP = /^(SCRIPT|STYLE|TEXTAREA|INPUT|NOSCRIPT|CODE|PRE)$/;
 	const SKIPSEL = 'script, style, textarea, input, noscript, code, pre';
@@ -301,7 +437,12 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// (абарона ад цыклаў кшталту ОК → OK → ОК і ад лішняй працы MutationObserver).
 	const MINE = new WeakMap<Node, string>();
 	const MINEA = new WeakMap<Element, Record<string, string>>();
-	const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tooltip-text'];
+	const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tooltip-text', 'data-tooltip-html'];
+	if (scopes.includes('remote-detail')) ATTRS.push('alt');
+	const ATTR_SELECTOR = ATTRS.map((attr) => '[' + attr + ']').join(',');
+	const ACCOUNT_HEADING = 'h1, .pageheader, .account_page_title, .account_header_line, .account_header_line > :is(h2,div,span)';
+	const ACCOUNT_LANGUAGES = ':is(label[for^="secondary_language_"],label:has(input[id^="secondary_language_"])), :is(label[for^="secondary_language_"],label:has(input[id^="secondary_language_"])) span, #primary_language_trigger, #primary_language_trigger span, #primary_language_droplist a, #primary_language_droplist a span';
+	const SEARCH_FILTER_INPUTS = '#TagSuggest, #LanguageSuggest';
 	// Спасылкі меню актыўнасці могуць весці праз /profiles/ID/, нават калі сама
 	// старонка адкрытая праз /id/name/. Класы бакавой панэлі таксама змяняюцца.
 	// Вызначаем службовыя спасылкі па прызначэнні, а не па класе ці базе URL.
@@ -325,7 +466,14 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			return /^(?:|edit|games|friends|groups|inventory|tradeoffers|screenshots|videos|guides|myworkshopfiles|commenthistory)$/.test(tail);
 		} catch (e) { return false; }
 	}
+	function accountNavigation(p: Element): boolean {
+		if (!scopes.includes('account')) return false;
+		const link = p.closest<HTMLAnchorElement>('a[href]');
+		return !!link && link.origin === location.origin
+			&& /^\/account(?:\/(?:preferences|familymanagement|authorizeddevices|languagepreferences|cookiepreferences|notificationsettings|gatedaccess))?\/?$/.test(link.pathname);
+	}
 	function zoneOf(p: Element): string | null {
+		if (articleCode && p.closest('[data-featuretarget="faqs-root"], #application_root')) return null;
 		// Старонка аплаты: усё, акрамя шапкі і падвала, — зона «Оплата» (класы кшталту .dselect_container
 		// сустракаюцца і ў Супольнасці, але тут свае радкі: «Discover» — плацежная сістэма, а не «Агляд»)
 		if (EAFAQ && p.closest('#main_content')) return 'Ранний доступ';
@@ -335,6 +483,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		}
 		if (p.closest(HOME_LABELS)) return 'Главная';
 		if (activityMenu(p)) return 'Сообщество';
+		if (accountNavigation(p)) return 'Аккаунт';
 		// рэдактар вітрын: перадпрагляды вітрын і дыялогі выбару (гульня, прадмет, дасягненне…)
 		if (location.hostname === 'steamcommunity.com' && /^\/(?:id|profiles)\/[^/]+\/edit\/showcases/.test(location.pathname) && p.closest('#showcases, .newmodal')) return 'Профиль';
 		for (const [z, sel] of ZONES) if (p.closest(sel)) return z;
@@ -426,8 +575,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	}
 	// Мовы ў спісе праз коску на старонках набораў («английский, французский, …»): асобны раздзел слоўніка
 	// «Языки» (з малой літары, без уплыву на іншыя месцы старонкі)
-	function langList(t: string, p: Element): string | null {
-		const zd = ZD['Языки'];
+	function langList(t: string, p: Element, zd = ZD['Языки']): string | null {
 		if (!zd) return null;
 		const parts = t.split(/,\s*/);
 		const out: string[] = [];
@@ -449,7 +597,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (p.closest(ITEMINFO)) { const ri = itemTr(t, p); if (ri) return ri; }
 		// новыя старонкі: дакладны радок з ID важнейшы за шаблоны з падстаноўкай («Найпопулярніші %1$s»)
 		if (z === 'SSR') { const ex0 = ZD[z] && OG.call(ZD[z].exact, t); if (ex0) return ex0; const rv0 = RV[h(t)]; if (rv0) return rv0; }
-		const r1 = zd1(isComm(z) && ZD_COMM[z] ? ZD_COMM[z] : ZD[z], t, p);
+		const accountNav = z === 'Аккаунт' && accountNavigationDict && accountNavigation(p) ? accountNavigationDict : null;
+		const r1 = zd1(accountNav ?? (isComm(z) && ZD_COMM[z] ? ZD_COMM[z] : ZD[z]), t, p);
 		if (r1 !== null) return r1;
 		const r2 = zd1(ZD['Общее'], t, p);   // радкі, што дзейнічаюць ва ўсіх зонах
 		if (r2 !== null) return r2;
@@ -610,8 +759,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	}
 	// Службовыя абзацы, разбітыя разметкай. Увесь пераклад кладзём у вузел спасылкі (каб яна засталася
 	// націскальнай), астатнія вузлы ачышчаем.
-	const BLOCKS = '.recommendation_reasons p.reason, a.commentthread_allcommentslink';
-	function fixBlock(bl: Element): boolean {
+	const BLOCKS = '.recommendation_reasons p.reason, .recommendation_reasons p:has(a[href*="/friendsthatplay/"]), a.commentthread_allcommentslink';
+	function fixBlock(bl: Element, scopedOverride?: string): boolean {
 		const nodes: Text[] = [];
 		const tw = document.createTreeWalker(bl, NodeFilter.SHOW_TEXT);
 		let x: Node | null;
@@ -620,8 +769,9 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (userText(bl) || bl.querySelector(USER)) return false;
 		const full = (bl.textContent || '').replace(/\s+/g, ' ').trim();
 		const z = zoneOf(bl);
-		if (!z || excluded(bl, z)) return false;
-		const be = trText(full, z, bl);
+		const scopedBe = scopedOverride ?? scopedText(bl, full);
+		if (scopedBe === null && (!z || excluded(bl, z))) return false;
+		const be = scopedBe ?? (z ? trText(full, z, bl) : null);
 		if (!be || be === full) return false;
 		// лічба ва ўласным элеменце («Усе каментарыі (<span id=…totalcount>54</span>)»): Steam сам абнаўляе гэты span,
 		// таму пакідаем яго на месцы і раскладваем пераклад вакол яго
@@ -639,14 +789,101 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		nodes.forEach((m, i) => writeText(m, i === k ? be : ''));
 		return true;
 	}
+	const FRIEND_PAGING = '.paged_items_paging_summary, .pagination_summary, .paging_summary, .pagingLabel, .page_info';
+	function fixFriendPagingSummary(summary: Element): boolean {
+		const nodes = Array.from(summary.childNodes);
+		// Steam абнаўляе тры лікі па ID. Замяняем толькі тэкст паміж іх элементамі.
+		if (nodes.length !== 7 || nodes.some((node, index) => index % 2 === 0
+			? node.nodeType !== Node.TEXT_NODE
+			: !(node instanceof HTMLSpanElement) || !/^\d+(?:[.,\s]\d+)*$/.test(node.textContent?.trim() || ''))) return false;
+		const template = nodes.map((node, index) => index % 2 === 0 ? node.nodeValue : String(index)).join('').trim();
+		const parts = scopedText(summary, template)?.split(/[135]/);
+		if (parts?.length !== 4) return false;
+		parts.forEach((part, index) => writeText(nodes[index * 2], part));
+		return true;
+	}
+	// Стары шаблон Playtest не заўсёды выкарыстоўвае разметку загалоўка ўліковага запісу.
+	// Супастаўляем поўны тэкст з назвай дакумента і шукаем яго перад бакавым меню.
+	let playtestTitle: { element: Element; original: string; translated: string } | null = null;
+	function fixPlaytestTitle(p: Element, n: Node, t: string): boolean {
+		if (!playtestTitle || p.closest('a, button, label, #global_header, #footer')) return false;
+		const { element, original, translated } = playtestTitle;
+		if (!original.includes(t) && !translated.includes(t) && !/(?:Account|Аккаунт|Акаунт|Обліковий запис|Konto)/u.test(t)) return false;
+		const nav = document.querySelector('body a[href$="/account/gatedaccess"], body a[href$="/account/gatedaccess/"]');
+		if (!nav || !(p.compareDocumentPosition(nav) & Node.DOCUMENT_POSITION_FOLLOWING)) return false;
+		let heading: Element | null = p;
+		while (heading && heading !== document.body) {
+			const label = (heading.textContent || '').replace(/\s+/g, ' ').trim();
+			if (scopedText(element, label) === translated) {
+				if (fixBlock(heading, translated)) return true;
+				if (t !== label) return false;
+				writeText(n, (n.nodeValue || '').replace(t, () => translated));
+				return true;
+			}
+			if (label.length >= translated.length + 24) break;
+			heading = heading.parentElement;
+		}
+		return false;
+	}
 	function fixText(n: Node) {
 		const raw = n.nodeValue || '';
-		if (raw.length < 2 || raw.length > 600) return;
+		const minLength = scopes.includes('remote-detail') ? 1 : 2;
+		if (raw.length < minLength || raw.length > 600) return;
 		if (MINE.get(n) === raw) return;
 		const t = raw.trim();
-		if (t.length < 2 || !/\p{L}/u.test(t)) return;
+		if (t.length < minLength || !/\p{L}/u.test(t)) return;
 		const p = n.parentElement;
 		if (!p || skipEl(p) || userText(p)) return;
+		if (replayPage && p.matches('svg .recharts-xAxis text, svg .recharts-xAxis tspan')) {
+			const month = replayMonthLabel(t);
+			if (month && month !== t) { writeText(n, raw.replace(t, () => month)); return; }
+		}
+		if (scopes.includes('friends') && p.matches(FRIEND_PAGING) && fixFriendPagingSummary(p)) return;
+		if (scopes.includes('friends') && p.matches('a[href*="steamcommunity.com/profiles/"], a[href*="steamcommunity.com/id/"]')
+			&& (n.previousSibling?.nodeName === 'BR' || (p.hasAttribute('title') && p.getAttribute('title')?.trim() !== t))) {
+			const date = dateTr(raw);
+			if (date !== raw) { writeText(n, date); return; }
+		}
+		if (scopes.includes('search')) {
+			const tag = p.matches('#TagFilter_Container .tab_filter_control_label')
+				? p.closest('.tab_filter_control[data-param="tags"]')?.getAttribute('data-value')
+				: p.matches('.termcontainer .tag_dynamic[data-tag_param="tags"] .label')
+					? p.closest('.tag_dynamic')?.getAttribute('data-tag_value') : null;
+			const name = tag && TB[tag];
+			if (name && name !== t) { writeText(n, raw.replace(t, () => name)); return; }
+			if (p.matches('#search_resultsRows .search_released')) {
+				const date = dateTr(raw);
+				if (date !== raw) { writeText(n, date); return; }
+			}
+		}
+		if (fixPlaytestTitle(p, n, t)) return;
+		if (scopes.includes('account') && p.matches(ACCOUNT_HEADING) && fixBlock(p)) return;
+		if (scopes.includes('account-language') && p.matches(ACCOUNT_LANGUAGES)) {
+			const language = langList(t, p, accountLanguageDict);
+			if (language && language !== t) { writeText(n, raw.replace(t, () => language)); return; }
+		}
+		const demoUi = scopes.includes('app') && !p.closest('.game_area_description, .game_description_snippet, .apphub_AppName, .user_reviews, .review_box');
+		const demoHeading = demoUi ? scopedText(p, t, 'demo-relevance-heading') : null;
+		if (demoHeading) p.setAttribute('data-be-demo-heading', '');
+		const demoAction = demoUi ? scopedText(p, t, 'demo-relevance-action') : null;
+		let inDemoBox = false;
+		if (demoAction) {
+			let box = p.parentElement;
+			for (let depth = 0; box && depth < 5; depth++, box = box.parentElement) {
+				if (box.matches('.rightcol, .page_content, .responsive_page_template_content, body')) break;
+				if (box.querySelector('[data-be-demo-heading]')) { inDemoBox = true; break; }
+			}
+		}
+		const launch = scopes.includes('activity') ? scopedText(p, t, 'first-launch-prefix') : null;
+		const firstLaunch = launch && /\bfor the first time\.?\s*$/i.test(p.textContent || '') ? launch : null;
+		const scopedBe = demoHeading ?? (inDemoBox ? demoAction : null) ?? firstLaunch ?? scopedText(p, t);
+		if (scopedBe !== null) {
+			const left = scopedBe === '.' ? '' : raw.slice(0, raw.length - raw.trimStart().length);
+			const right = raw.slice(raw.trimEnd().length);
+			const next = left + scopedBe + right;
+			if (next !== raw) writeText(n, next);
+			return;
+		}
 		if (TN && p.closest(TAGSEL) && !p.closest('.workshopTags')) {
 			const tb = trTag(raw);
 			if (tb && tb !== raw) { writeText(n, tb); return; }
@@ -654,7 +891,14 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		}
 		// старонка гульні: даты выхаду ў блоку «Назва / Жанр / Распрацоўшчык…» стаяць проста ў блоку побач з назвай гульні —
 		// там перакладаем толькі дату («21 Nov, 2026»), астатняе (назва) не чапаем
-		if (p.id === 'genresAndManufacturer') { const d = dateTr(raw); if (d !== raw) writeText(n, d); return; }
+		if (p.id === 'genresAndManufacturer') {
+			const label = n.previousSibling;
+			const status = label instanceof Element && label.matches('b') && /^(?:Release Date|Дата выхода|Дата випуску|Data wydania|Дата выпуску|Дата выхаду):?$/iu.test(label.textContent?.trim() || '')
+				? scopedText(p, t, 'release-status') : null;
+			const date = status === null ? dateTr(raw) : raw.replace(t, () => status);
+			if (date !== raw) writeText(n, date);
+			return;
+		}
 		const hl = p.closest(HOME_LABELS);
 		if (hl && fixTitle(hl)) return;
 		// абзац, складзены з некалькіх вузлоў («<a>2 friends</a> want this game:») — перакладаем цалкам
@@ -704,6 +948,10 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (n.nodeType !== 1) return;
 		const el = n as Element;
 		if (el.tagName === 'INPUT') fixFake(el);
+		if (scopes.includes('search')) {
+			if (el.matches(SEARCH_FILTER_INPUTS)) fixSearchFilterHint(el as HTMLInputElement);
+			el.querySelectorAll<HTMLInputElement>(SEARCH_FILTER_INPUTS).forEach(fixSearchFilterHint);
+		}
 		if (skipEl(el)) return;
 		// Галіны з кодам, палямі ўводу і рэдагаваным тэкстам абыходзім цалкам
 		const tw = document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, {
@@ -714,6 +962,79 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		let x: Node | null;
 		while ((x = tw.nextNode())) fixText(x);
 		fixAttrs(el);
+		if (scopes.includes('remote')) fixRemotePlayImages(el);
+	}
+	const searchFilterHints = new WeakSet<HTMLInputElement>();
+	function fixSearchFilterHint(input: HTMLInputElement) {
+		if (searchFilterHints.has(input) || !input.closest('#additional_search_options')) return;
+		const originalColor = input.style.color;
+		// tableFilter параўноўвае value з арыгінальнай падказкай. Захоўваем value
+		// і паказваем беларускі подпіс толькі тады, калі сам Steam уключыў падказку.
+		const update = () => {
+			const label = input.classList.contains('blur') ? scopedText(input, input.value, 'filter-hint') : null;
+			let caption = input.nextElementSibling as HTMLElement | null;
+			if (!caption?.hasAttribute('data-be-search-hint')) {
+				if (!label) return;
+				const wrapper = document.createElement('span');
+				wrapper.style.cssText = 'position:relative;display:inline-block;max-width:100%;';
+				input.before(wrapper);
+				wrapper.append(input);
+				caption = document.createElement('span');
+				caption.setAttribute('data-be-search-hint', '');
+				caption.setAttribute('aria-hidden', 'true');
+				caption.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;padding-inline:0.6em;pointer-events:none;color:#7797a8;font-style:italic;';
+				input.after(caption);
+				input.setAttribute('aria-label', label);
+			}
+			caption.textContent = label || '';
+			caption.style.display = label ? 'flex' : 'none';
+			caption.style.fontSize = getComputedStyle(input).fontSize;
+			input.style.color = label ? 'transparent' : originalColor;
+		};
+		searchFilterHints.add(input);
+		new MutationObserver(update).observe(input, {attributes:true,attributeFilter:['class']});
+		update();
+	}
+	const remoteImages = new WeakSet<HTMLImageElement>();
+	function fixRemotePlayImages(root: Element) {
+		const images = root instanceof HTMLImageElement ? [root] : Array.from(root.querySelectorAll<HTMLImageElement>('img'));
+		for (const img of images) {
+			if (!img.parentElement || !img.closest('[data-featuretarget="sale-display"]')) continue;
+			const asset = (img.src + ' ' + (img.getAttribute('srcset') || ''))
+				.match(/(?:^|[\s,])https:\/\/clan\.(?:fastly|akamai|cloudflare)\.steamstatic\.com\/images\/4\/([a-f0-9]+\.png)(?=[?\s,]|$)/i);
+			if (!asset) continue;
+			const filename = asset[1].toLowerCase();
+			const tile = scopedText(img, filename, 'image-tile');
+			const hero = scopedText(img, filename, 'image-hero');
+			const linkImage = scopedText(img, filename, 'image-link');
+			// Малюнкі з пакета падстаўляе той жа код, што і банеры Крамы.
+			if ((hero && remoteArt[0]) || (linkImage && remoteArt[1])) continue;
+			const label = tile ?? hero ?? linkImage ?? scopedText(img, filename, 'image-label');
+			if (!label) continue;
+			const link = img.closest('a');
+			if (remoteImages.has(img)) continue;
+			remoteImages.add(img);
+			const parent = img.parentElement;
+			const caption = document.createElement('span');
+			caption.textContent = label;
+			caption.style.cssText = 'display:block;box-sizing:border-box;text-align:center;color:#fff;padding:0.6em 1em;background:#075293;font-size:1.15em;font-weight:600;line-height:1.3;';
+			if (link) link.setAttribute('aria-label', label);
+			img.alt = link ? '' : label;
+			if (!link) caption.setAttribute('aria-hidden', 'true');
+			if (tile) {
+				parent.style.position = 'relative';
+				img.style.visibility = 'hidden';
+				caption.style.cssText += 'position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(155deg,#087aaf,#063691 80%);font-size:clamp(1.15em,2vw,2.5em);pointer-events:none;';
+			}
+			img.after(caption);
+		}
+	}
+	function reviewScoreAria(e: Element, label: string): string | null {
+		if (!scopes.includes('store') || !e.closest('[data-featuretarget="sale-display"], [data-featuretarget^="storeitems-"], .review_summary_row, #userReviews')) return null;
+		const score = label.match(/^(?:Ацэнка паводле водгукаў: |The review score is |Рейтинг обзоров: |Оцінка рецензій — «|Oceny: )([^.\u00bb]+)»?(\..*)?$/u);
+		if (!score) return null;
+		const rule = scopedRules.find((item) => item.kind === 'review-score' && item.exact.includes(score[1].trim()));
+		return rule ? 'Ацэнка паводле водгукаў: ' + rule.be + (score[2] || '') : null;
 	}
 	function fixAttr(e: Element, a: string) {
 		const v = e.getAttribute && e.getAttribute(a);
@@ -722,14 +1043,36 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (mine && mine[a] === v) return;
 		const t = v.trim();
 		if (t.length < 2) return;
-		const z = zoneOf(e);
+		const fieldLabel = a === 'placeholder' || (a === 'aria-label' && scopes.includes('account-preferences'));
+		const field = fieldLabel && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.parentElement;
+		const context = field || e;
+		const protectedText = skipEl(context) || userText(context);
+		let scopedBe = protectedText ? null : scopedText(e, t, a);
+		if (!protectedText && scopedBe === null && a === 'aria-label') scopedBe = reviewScoreAria(e, t);
+		if (a === 'alt' && scopedBe === null) return;
+		const searchTip = scopes.includes('search') && e.matches('#search_result_container span.search_review_summary');
+		const languageTip = scopes.includes('recs') && e.matches('.trending_reviews_controls .language_options a.tooltip');
+		if (!protectedText && scopedBe === null && a === 'data-tooltip-html' && (searchTip || languageTip)) {
+			// У падказцы Steam радкі раздзяляюцца <br>. Перакладаем вядомыя
+			// службовыя радкі асобна і захоўваем астатнія часткі як ёсць.
+			const parts = v.split(/(<br\s*\/?>)/i);
+			const next = parts.map((part, index) => {
+				if (index % 2) return part;
+				const line = part.trim();
+				return scopedText(e, line, 'tooltip-line') ?? (languageTip ? scopedText(e, line, 'language-tooltip') : null) ?? part;
+			}).join('');
+			if (next !== v) scopedBe = next;
+		}
+		// HTML-падказкі: толькі па дакладным правіле для службовага атрыбута.
+		if (a === 'data-tooltip-html' && scopedBe === null) return;
+		const z = scopedBe === null ? zoneOf(e) : null;
 		// у полі ўводу перакладаем толькі падказку (placeholder), пра выключэнні пытаемся ў бацькі
-		const ee = (a === 'placeholder' && /^(INPUT|TEXTAREA)$/.test(e.tagName) && e.parentElement) ? e.parentElement : e;
+		const ee = context;
 		// падказка на зніжцы набору: сам элемент са зніжкай выключаны (лічбы), але падказка — службовы тэкст
 		const discTip = a === 'data-tooltip-text' && !!e.closest('.discount_pct, .bundle_base_discount');
-		if (!z || (!discTip && excluded(ee, z))) return;
-		if (!(a === 'placeholder' && ee !== e) && (skipEl(e) || userText(e))) return;
-		const be = trText(t, z, e);
+		if (scopedBe === null && (!z || (!discTip && excluded(ee, z)))) return;
+		if (!(field && (a === 'placeholder' || scopedBe !== null)) && (skipEl(e) || userText(e))) return;
+		const be = scopedBe ?? (z ? trText(t, z, e) : null);
 		if (!be || be === t) return;
 		e.setAttribute(a, be);
 		const m = mine || {};
@@ -738,9 +1081,9 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		S.dom++;
 	}
 	function fixAttrs(root: Element) {
-		const list = [root, ...Array.from(root.querySelectorAll('[placeholder],[title],[aria-label],[data-tooltip-text]'))];
+		const list = [root, ...Array.from(root.querySelectorAll(ATTR_SELECTOR))];
 		for (const e of list) for (const a of ATTRS) fixAttr(e, a);
-		root.querySelectorAll('input[onfocus], ' + FAKE_IDS).forEach(fixFake);
+		root.querySelectorAll('input[onfocus], ' + FAKE_IDS + (scopes.includes('forums-game-list') ? ', #forum_list_games #associate_game' : '')).forEach(fixFake);
 	}
 	// Старыя старонкі Супольнасці імітуюць падказку ў полі пошуку праз value
 	// і onfocus/onblur, якія параўноўваюць value з арыгінальным тэкстам
@@ -754,11 +1097,10 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		const v = i.getAttribute('value') || '';
 		const p = i.parentElement;
 		if (!v || !p || i.value !== v) return;
-		if ((i.getAttribute('onfocus') || '').indexOf("'" + v + "'") < 0 && !i.matches(FAKE_IDS)) return;
+		if (!i.matches('#forum_list_games #associate_game') && (i.getAttribute('onfocus') || '').indexOf("'" + v + "'") < 0 && !i.matches(FAKE_IDS)) return;
 		const z = zoneOf(i);
-		if (!z || excluded(p, z)) return;
 		const t = v.trim();
-		const be = trText(t, z, p);
+		const be = scopedText(i, t, 'initial-hint') ?? (z && !excluded(p, z) ? trText(t, z, p) : null);
 		if (!be || be === t) return;
 		// з апрацоўшчыкаў прыбіраем толькі сам тэкст падказкі ('Поиск друзей' → ''), астатняя іх логіка застаецца
 		for (const a of ['onfocus', 'onclick', 'onblur']) {
@@ -777,21 +1119,59 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		MINEA.set(i, m);
 		S.dom++;
 	}
+	function addSupportOverview() {
+		if (!col || !articleCode || document.getElementById('steam-be-support-overview')) return;
+		const faqRoot = document.querySelector('[data-featuretarget="faqs-root"]');
+		const name = scopedText(document.body, articleCode, 'article-title');
+		const summary = scopedText(document.body, articleCode, 'article-summary');
+		if (!faqRoot || !name || !summary) return;
+		const notice = document.createElement('aside');
+		notice.id = 'steam-be-support-overview';
+		notice.setAttribute('aria-labelledby', 'steam-be-support-overview-heading');
+		notice.style.cssText = 'box-sizing:border-box;max-width:940px;margin:18px auto;padding:16px 20px;border-left:3px solid #66c0f4;background:#1b2838;color:#dcdedf;font:16px/1.48 Arial,sans-serif;';
+		const heading = document.createElement('h2');
+		heading.id = 'steam-be-support-overview-heading';
+		heading.style.cssText = 'margin:0 0 6px;color:#fff;font-size:20px;';
+		heading.textContent = name;
+		const introduction = document.createElement('p');
+		introduction.style.margin = '0 0 8px';
+		introduction.textContent = summary;
+		const reference = document.createElement('p');
+		reference.style.margin = '0';
+		reference.textContent = 'Поўны тэкст Valve ніжэй. Перад зваротам у Падтрымку Steam або дзеяннямі з уліковым запісам рэкамендуем адкрыць арыгінал з выключаным плагінам.';
+		notice.append(heading, introduction, reference);
+		faqRoot.before(notice);
+	}
 	const start = () => {
 		const sm = document.getElementById('selected_msg'), sc = document.getElementById('selected_count');
 		if (col && sm && sc) { sm.textContent = ''; sm.append(sc, ' выбрана.'); }
 		TIME.pass0 = performance.now();
 		TIME.rs1 = document.readyState;
+		const title = document.querySelector('head > title');
+		if (col && title && scopes.includes('account-playtests')) {
+			const original = (title.textContent || '').replace(/\s+/g, ' ').trim();
+			const translated = scopedText(title, original) ?? original;
+			if (translated.startsWith('Уліковы запіс ')) playtestTitle = { element: title, original, translated };
+		}
 		fixNode(document.body);
+		if (supportHost || scopes.some((scope) => ['remote-detail', 'friends', 'dlc', 'account'].includes(scope))) fixNode(title);
+		if (supportHost && title) new MutationObserver(() => fixNode(title)).observe(title, {childList: true, subtree: true, characterData: true});
+		addSupportOverview();
 		TIME.pass1 = performance.now();
 		TIME.dom1 = S.dom;
+		const remote = scopes.includes('remote');
 		new MutationObserver((ms) => {
 			for (const m of ms) {
 				if (m.type === 'characterData') fixText(m.target);
-				else if (m.type === 'attributes') { if (m.attributeName) fixAttr(m.target as Element, m.attributeName); }
+				else if (m.type === 'attributes') {
+					if (remote && (m.attributeName === 'src' || m.attributeName === 'srcset')) {
+						if (m.target instanceof HTMLImageElement) fixRemotePlayImages(m.target);
+					} else if (m.attributeName) fixAttr(m.target as Element, m.attributeName);
+				}
 				else m.addedNodes.forEach(fixNode);
 			}
-		}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+			if (articleCode) addSupportOverview();
+		}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: remote ? [...ATTRS, 'src', 'srcset'] : ATTRS });
 		try { document.documentElement.setAttribute('data-be-web', '1'); } catch (e) { /* */ }
 	};
 	if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
@@ -853,8 +1233,11 @@ function injectMainWorld(src: string) {
 	if (!/(^|\.)(steampowered|steamcommunity)\.com$/.test(location.hostname)) { w.__beWebInjected = true; return; }
 	const inj = performance.now();
 	const TM = { t0: T0, rs0: RS0, t1: T1, inj, src };
+	const remoteBanners = location.hostname === 'store.steampowered.com' && /^\/remoteplay_hub\/?$/.test(location.pathname)
+		? (BANNERS as Banner[]).find((banner) => banner.k === 'remoteplay') : undefined;
+	const remoteArt = remoteBanners ? [!!remoteBanners.d, !!remoteBanners.link] : [];
 	const sc = document.createElement('script');
-	sc.textContent = '(' + mainWorld.toString() + ')(' + JSON.stringify(PACK) + ',' + JSON.stringify(DICT) + ',' + JSON.stringify(TAGS) + ',' + JSON.stringify(TAGNAMES) + ',' + JSON.stringify(TM) + ');'
+	sc.textContent = '(' + mainWorld.toString() + ')(' + JSON.stringify(PACK) + ',' + JSON.stringify(DICT) + ',' + JSON.stringify(TAGS) + ',' + JSON.stringify(TAGNAMES) + ',' + JSON.stringify(SCOPED) + ',' + JSON.stringify(TM) + ',' + JSON.stringify(remoteArt) + ');'
 		+ 'document.documentElement.setAttribute("data-be-web-run","1");';
 	(document.head || root).appendChild(sc);
 	sc.remove();
@@ -866,20 +1249,106 @@ function injectMainWorld(src: string) {
 // і паласа пад каруселлю (takeunder). Для вядомых банераў падстаўляем беларускую версію з plugin/webview/banners
 // (id — тэчка банера ў адрасе .../clusters/frontpage/<id>/... або .../clusters/takeunder/<id>/...).
 // Калі Steam зменіць банер, id не супадзе — застанецца арыгінал.
-type Banner = { id: string; k: string; d: string; m: string; v?: string; vm?: string };
+type Banner = { id: string; k: string; d: string; m: string; v?: string; vm?: string; link?: string };
+function imageBlob(data: string): string {
+	const end = data.indexOf(',');
+	const binary = atob(data.slice(end + 1));
+	const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+	return URL.createObjectURL(new Blob([bytes], { type: data.slice(5, data.indexOf(';')) }));
+}
+
+function swapRemotePlayBanners(banner: Banner) {
+	const sources = (SCOPED as Record<string, [string,string,string[],string][]>).remote;
+	const rules = sources.filter(([,kind]) => kind === 'image-hero' || kind === 'image-link');
+	const heroRule = rules.find(([,kind]) => kind === 'image-hero');
+	const backgroundSelector = '[data-featuretarget="sale-display"] .SaleBackground > [style]';
+	const replacements = new Map<string, string>();
+	const matchesSource = (url: string, originals: string[]) => {
+		const match = url.match(/^https:\/\/clan\.[a-z0-9-]+\.steamstatic\.com\/images\/4\/([a-f0-9]+\.png)(?:\?.*)?$/i);
+		return match && originals.includes(match[1].toLowerCase());
+	};
+	const replacementFor = (kind: string, data: string) => {
+		let url = replacements.get(kind);
+		if (!url) {
+			url = imageBlob(data);
+			replacements.set(kind, url);
+		}
+		return url;
+	};
+	const applyImage = (img: HTMLImageElement) => {
+		if (!img.isConnected || !img.closest('[data-featuretarget="sale-display"]')) return;
+		const candidates = [img.src, ...((img.getAttribute('srcset') || '').match(/https:\/\/[^,\s]+/g) || [])];
+		for (const [sel,kind,originals,label] of rules) {
+			const hero = kind === 'image-hero';
+			const data = hero ? banner.d : banner.link;
+			if (!data || !img.matches(sel)) continue;
+			if (!candidates.some((url) => matchesSource(url, originals))) continue;
+			const replacement = replacementFor(kind, data);
+			if (img.hasAttribute('srcset')) img.removeAttribute('srcset');
+			if (img.getAttribute('src') !== replacement) img.src = replacement;
+			if (hero) {
+				img.alt = label;
+			} else {
+				img.alt = '';
+				img.closest('a')?.setAttribute('aria-label', label);
+			}
+			return;
+		}
+	};
+	// Steam паказвае той жа верхні банер і як выяву, і як фон у SaleBackground.
+	const applyBackground = (element: Element) => {
+		if (!heroRule || !banner.d || !(element instanceof HTMLElement) || !element.matches(backgroundSelector)) return;
+		const url = element.style.backgroundImage.match(/^url\(["']?(https:\/\/[^"')]+)["']?\)$/i)?.[1];
+		if (!url || !matchesSource(url, heroRule[2])) return;
+		element.style.backgroundImage = `url("${replacementFor(heroRule[1], banner.d)}")`;
+	};
+	const scan = (node: Node) => {
+		if (node instanceof HTMLImageElement) applyImage(node);
+		else if (node instanceof Element) {
+			applyBackground(node);
+			node.querySelectorAll(backgroundSelector).forEach(applyBackground);
+			node.querySelectorAll<HTMLImageElement>('img').forEach(applyImage);
+		}
+	};
+	const start = () => {
+		scan(document.documentElement);
+		new MutationObserver((mutations) => {
+			for (const mutation of mutations) {
+				if (mutation.type === 'attributes') {
+					if (mutation.attributeName === 'style' && mutation.target instanceof Element) applyBackground(mutation.target);
+					else if (mutation.target instanceof HTMLImageElement) applyImage(mutation.target);
+				} else mutation.addedNodes.forEach(scan);
+			}
+		}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'srcset', 'style'] });
+	};
+	if (document.documentElement) start();
+	else document.addEventListener('DOMContentLoaded', start, { once: true });
+}
+
+const bannerPages = new Set<string>();
 function swapBanners() {
-	if (location.hostname !== 'store.steampowered.com' || !/^\/?$/.test(location.pathname)) return;
+	if (location.hostname !== 'store.steampowered.com') return;
 	const list = BANNERS as Banner[];
 	if (!list || !list.length) return;
+	const path = location.pathname.replace(/\/$/, '');
+	if (bannerPages.has(path)) return;
+	if (path === '/remoteplay_hub') {
+		const banner = list.find((b) => b.k === 'remoteplay');
+		if (banner) {
+			swapRemotePlayBanners(banner);
+			bannerPages.add(path);
+		}
+		return;
+	}
+	if (path !== '') return;
+	bannerPages.add(path);
 	const byId = (k: string, id: string) => list.find((x) => x.k === k && x.id === id);
 	const find = (u: string) => { const m = u.match(/\/clusters\/frontpage\/([0-9a-f]+)\/[^'")]*?page_bg_(mobile_)?[a-z]+\.jpg[^'")]*/); if (!m) return null; const b = byId('frontpage', m[1]); return b ? { url: m[0], data: m[2] ? b.m : b.d } : null; };
 	// відэа — праз blob: адрас (ствараецца адзін раз, data: для відэа браўзер чытае горш)
 	const blobs: Record<string, string> = {};
 	const blobOf = (data: string) => {
 		if (blobs[data]) return blobs[data];
-		const i = data.indexOf(','); const bin = atob(data.slice(i + 1)); const u8 = new Uint8Array(bin.length);
-		for (let j = 0; j < bin.length; j++) u8[j] = bin.charCodeAt(j);
-		return (blobs[data] = URL.createObjectURL(new Blob([u8], { type: data.slice(5, data.indexOf(';')) })));
+		return (blobs[data] = imageBlob(data));
 	};
 	const fixVideo = (v: HTMLVideoElement) => {
 		if ((v as any).__be) return;
@@ -938,5 +1407,6 @@ try { swapBanners(); } catch (e) { console.error(LOG, e); }
 try { injectMainWorld('адразу'); } catch (e) { console.error(LOG, e); }
 
 export default async function main() {
+	try { swapBanners(); } catch (e) { console.error(LOG, e); }
 	try { injectMainWorld('main()'); } catch (e) { console.error(LOG, e); }
 }
