@@ -160,6 +160,668 @@
         "Now available in"
       ],
       "Ужо даступна ў"
+    ],
+    [
+      "a.home_page_takeover_sizer[href*=\"/replay\"]",
+      "aria-label",
+      [
+        "Steam Replay",
+        "Steam Replay 2026",
+        "Итоги Steam",
+        "Підсумки Steam",
+        "Podsumowanie Steam"
+      ],
+      "Вынікі Steam"
+    ],
+    [
+      "[data-featuretarget=\"discounts-and-events\"] :is(a[href*=\"/sale/\"],div,span)",
+      "text",
+      [
+        "FRANCHISE SALE",
+        "Franchise Sale",
+        "РАСПРОДАЖА СЕРИИ ИГР",
+        "Распродажа серии игр",
+        "РОЗПРОДАЖ СЕРІЇ ІГОР",
+        "Розпродаж серії ігор",
+        "WYPRZEDAŻ SERII GIER",
+        "Wyprzedaż serii gier"
+      ],
+      "Распродаж серыі"
+    ],
+    [
+      ".main_reason > strong",
+      "text",
+      [
+        "Play for free",
+        "Играйте бесплатно",
+        "Грайте безкоштовно",
+        "Graj za darmo"
+      ],
+      "Гуляйце бясплатна"
+    ],
+    [
+      ".main_reason:has(> strong)",
+      "date",
+      [
+        "until %1$s",
+        "до %1$s",
+        "do %1$s"
+      ],
+      "да %1$s"
+    ],
+    [
+      ".main_reason, .reason > .main.default",
+      "date",
+      [
+        "Play for free until %1$s",
+        "Играйте бесплатно до %1$s",
+        "Грайте безкоштовно до %1$s",
+        "Graj za darmo do %1$s"
+      ],
+      "Гуляйце бясплатна да %1$s"
+    ],
+    [
+      ".creator_actions .creator_follow_btn > span, .recommended_creators_container .actions :is(.follow_button,.following_button) > span",
+      "text",
+      [
+        "Follow",
+        "Подписаться",
+        "Відстежувати",
+        "Obserwuj"
+      ],
+      "Падпісацца"
+    ],
+    [
+      ".creator_actions .creator_follow_btn > span, .recommended_creators_container .actions :is(.follow_button,.following_button) > span",
+      "text",
+      [
+        "Following",
+        "В подписках",
+        "Відстежую",
+        "Obserwujesz"
+      ],
+      "Вы падпісаныя"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "90% Off or More",
+        "Скидка 90% и более",
+        "Знижка 90% або вища",
+        "Zniżka 90% lub więcej"
+      ],
+      "Зніжкі ад 90%"
+    ],
+    [
+      ".seasonal_sale .home_section_subtitle",
+      "text",
+      [
+        "Especially deep discounts on some of the all-time greats",
+        "Особо крупные скидки на некоторые из лучших игр всех времён",
+        "Особливо великі знижки на найкращі ігри усіх часів",
+        "Wyjątkowo duże zniżki na niektóre z największych tytułów wszech czasów"
+      ],
+      "Асабліва вялікія зніжкі на некаторыя з найлепшых гульняў усіх часоў"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "See All",
+        "Просмотреть все",
+        "Переглянути всі",
+        "Zobacz wszystkie"
+      ],
+      "Паказаць усе"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamawards[style*=\"steamawards2026/\"] .home_seasonal_banner_eyebrow",
+      "text",
+      [
+        "Cast your votes in the 2026",
+        "Проголосуйте на 2026",
+        "Проголосуйте на нагородах Steam",
+        "Oddaj swoje głosy na 2026"
+      ],
+      "Выберыце пераможцаў"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamawards[style*=\"steamawards2026/\"] .home_seasonal_banner_title",
+      "text",
+      [
+        "Steam Awards",
+        "премии Steam",
+        "Нагороди Steam",
+        "Nagrody Steam"
+      ],
+      "Прэмія Steam 2026"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamawards[style*=\"steamawards2026/\"] .home_seasonal_banner_button",
+      "text",
+      [
+        "Vote now",
+        "Голосуйте",
+        "Голосувати",
+        "Głosuj teraz"
+      ],
+      "Галасаваць"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamreplay .home_seasonal_banner_eyebrow",
+      "text",
+      [
+        "Your year on Steam",
+        "Ваш год в Steam",
+        "Ваш рік у Steam",
+        "Twój rok na Steam"
+      ],
+      "Ваш год у Steam"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamreplay .home_seasonal_banner_title",
+      "text",
+      [
+        "Steam Replay 2026",
+        "Итоги Steam 2026 года",
+        "Підсумок 2026 року в Steam",
+        "Podsumowanie 2026 roku na Steam"
+      ],
+      "Вынікі Steam 2026"
+    ],
+    [
+      ".seasonal_sale .home_seasonal_banner.steamreplay .home_seasonal_banner_button",
+      "text",
+      [
+        "See your Replay",
+        "Посмотрите свои итоги",
+        "Перегляньте свій підсумок року",
+        "Zobacz swoje podsumowanie"
+      ],
+      "Паглядзець вынікі"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Deals For You",
+        "Предложения для вас",
+        "Пропозиції для вас",
+        "Okazje dla ciebie"
+      ],
+      "Прапановы для вас"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "Explore More Deals",
+        "Другие предложения",
+        "Переглянути більше пропозицій",
+        "Odkryj więcej okazji"
+      ],
+      "Іншыя прапановы"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Recommended Based on the Games You Play",
+        "Рекомендовано на основе игр, в которые вы играете",
+        "Рекомендовано на основі ігор, у які ви граєте",
+        "Polecane na podstawie gier, w które grasz"
+      ],
+      "Рэкамендацыі на аснове вашых гульняў"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "Customize, Explore by Tag, & More",
+        "Настраиваемый поиск: по меткам и не только",
+        "Персоналізуйте, досліджуйте за позначками тощо",
+        "Dostosuj, odkrywaj według tagów i wiele więcej"
+      ],
+      "Налады, пошук па пазнаках і іншае"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "More Deals For You",
+        "Больше предложений для вас",
+        "Ще більше пропозицій для вас",
+        "Więcej okazji dla ciebie"
+      ],
+      "Яшчэ прапановы для вас"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Your Wishlist",
+        "Ваш список желаемого",
+        "Ваш список бажаного",
+        "Twoja lista życzeń"
+      ],
+      "Ваш спіс жаданага"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "See All Games On Your Wishlist",
+        "Открыть весь список желаемого",
+        "Проглянути всі ігри у списку бажаного",
+        "Zobacz wszystkie gry na swojej liście życzeń"
+      ],
+      "Усе гульні са спіса жаданага"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "DLC for Your Games",
+        "Дополнения для ваших игр",
+        "Завантажуваний вміст для ваших ігор",
+        "DLC dla twoich gier"
+      ],
+      "Дапаўненні для вашых гульняў"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "See More DLC For You",
+        "Больше доп. контента для вас",
+        "Більше завантажуваного вмісту",
+        "Zobacz więcej DLC dla ciebie"
+      ],
+      "Яшчэ дапаўненні для вас"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Top New Releases",
+        "Популярные новинки",
+        "Популярні новинки",
+        "Największe premiery"
+      ],
+      "Папулярныя навінкі"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "See More",
+        "Ещё",
+        "Більше",
+        "Zobacz więcej"
+      ],
+      "Паказаць больш"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Browse by Category",
+        "Категории",
+        "Перегляд за категорією",
+        "Przeglądaj według kategorii"
+      ],
+      "Агляд па катэгорыях"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "Recently Updated",
+        "Недавно обновлённые",
+        "Нещодавно оновлені",
+        "Ostatnio zaktualizowane"
+      ],
+      "Нядаўна абноўленыя гульні"
+    ],
+    [
+      ".seasonal_sale .see_more_link a > span",
+      "text",
+      [
+        "Browse All",
+        "Просмотреть всё",
+        "Оглянути все",
+        "Przeglądaj"
+      ],
+      "Паказаць усё"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "From Developers and Publishers You Know",
+        "От знакомых вам разработчиков и издателей",
+        "Від розробників і видавців, яких ви знаєте",
+        "Od producentów i wydawców, których znasz"
+      ],
+      "Ад знаёмых вам распрацоўшчыкаў і выдаўцоў"
+    ],
+    [
+      ".seasonal_sale .home_section_subtitle",
+      "text",
+      [
+        "Creators you follow or we recommend based on games you play",
+        "Создатели у вас в подписках или рекомендованные на основе игр, в которые вы играете",
+        "Творці, яких ви відстежуєте або ми рекомендуємо на основі ігор, у які ви граєте",
+        "Twórcy, których obserwujesz lub których polecamy na podstawie gier, w jakie grasz."
+      ],
+      "Аўтары, за якімі вы сочыце або якіх мы рэкамендуем на аснове вашых гульняў"
+    ],
+    [
+      ".seasonal_sale .home_section_title",
+      "text",
+      [
+        "The Community Recommends",
+        "Сообщество рекомендует",
+        "Спільнота рекомендує",
+        "Społeczność poleca"
+      ],
+      "Супольнасць рэкамендуе"
+    ],
+    [
+      ".seasonal_sale #takeover_videos :is(.promo_link, #home_video_desktop)",
+      "sale-label-abee02b9e86b7bfe8b48db81",
+      [
+        "Featured Promotion",
+        "Избранная промоакция",
+        "Відібрана акція",
+        "Wyróżniona promocja"
+      ],
+      "Зімовы распродаж у Steam да 21:00 4 студзеня па мінскім часе"
+    ],
+    [
+      ".seasonal_sale .see_more_link a",
+      "data-tooltip-text",
+      [
+        "Click to interactively explore and customize your recommendations",
+        "Нажмите, чтобы открыть и настроить интерактивные рекомендации",
+        "Клацніть, щоби дослідити й налаштувати інтерактивні рекомендації",
+        "Kliknij, aby interaktywnie odkrywać i dostosowywać swoje rekomendacje"
+      ],
+      "Націсніце, каб паглядзець і наладзіць інтэрактыўныя рэкамендацыі"
+    ],
+    [
+      ".seasonal_sale .see_more_link a",
+      "data-tooltip-text",
+      [
+        "Click to explore and personalize this Community Recommendations widget",
+        "Нажмите, чтобы изучить и настроить виджет рекомендаций сообщества",
+        "Клацніть, щоби проглянути й налаштувати цей віджет рекомендацій від спільноти",
+        "Kliknij, by odkryć i dostosować ten widget rekomendacji społeczności"
+      ],
+      "Націсніце, каб паглядзець і наладзіць рэкамендацыі супольнасці"
+    ],
+    [
+      ".seasonal_sale #LoadingText",
+      "text",
+      [
+        "Loading more content...",
+        "Загружаем больше контента…",
+        "Завантаження подальшого вмісту…",
+        "Wczytywanie kolejnej zawartości…"
+      ],
+      "Загружаем яшчэ…"
+    ],
+    [
+      ".seasonal_sale #content_login .home_section_title",
+      "text",
+      [
+        "Looking for recommendations?",
+        "Ищете рекомендации?",
+        "Потребуєте рекомендацій?",
+        "Szukasz rekomendacji?"
+      ],
+      "Шукаеце рэкамендацыі?"
+    ],
+    [
+      ".seasonal_sale #content_login p",
+      "text",
+      [
+        "Sign in to view personalized recommendations",
+        "Войдите, чтобы просмотреть личные рекомендации",
+        "Увійдіть для перегляду інших особистих рекомендацій",
+        "Zaloguj się, by zobaczyć spersonalizowane rekomendacje"
+      ],
+      "Увайдзіце, каб убачыць асабістыя рэкамендацыі"
+    ],
+    [
+      ".seasonal_sale #content_login .signin_buttons_ctn a > span",
+      "text",
+      [
+        "Sign In",
+        "Войти",
+        "Увійти",
+        "Zaloguj się"
+      ],
+      "Увайсці"
+    ],
+    [
+      ".seasonal_sale #content_login .signin_join_link",
+      "text",
+      [
+        "Or",
+        "Или",
+        "Або",
+        "Lub"
+      ],
+      "Або"
+    ],
+    [
+      ".seasonal_sale #content_login .signin_join_link a",
+      "text",
+      [
+        "sign up",
+        "присоединитесь",
+        "зареєструйтесь",
+        "zarejestruj się"
+      ],
+      "зарэгіструйцеся"
+    ],
+    [
+      ".seasonal_sale #content_login .signin_join_link",
+      "text",
+      [
+        "and join Steam for free",
+        "к Steam бесплатно",
+        ", щоб безкоштовно долучитись до Steam",
+        "i dołącz do Steam za darmo"
+      ],
+      " і далучайцеся да Steam бясплатна"
+    ],
+    [
+      "title",
+      "text",
+      [
+        "Welcome to Steam",
+        "Добро пожаловать в Steam",
+        "Вітаємо у Steam",
+        "Witamy na Steam"
+      ],
+      "Вітаем у Steam"
+    ],
+    [
+      ".hero_add_to_cart button span",
+      "text",
+      [
+        "Add to Cart",
+        "В корзину",
+        "До кошика",
+        "Dodaj do koszyka"
+      ],
+      "У кошык"
+    ],
+    [
+      "img.home_gift_card_img",
+      "alt",
+      [
+        "Send a Gift Card",
+        "Отправить подарочную карту",
+        "Надіслати подарункову картку",
+        "Wyślij kartę podarunkową"
+      ],
+      "Адправіць падарункавую картку"
+    ],
+    [
+      "#home_tags_section .home_title",
+      "split-heading",
+      [
+        "REAL-TIME STRATEGY GAMES",
+        "СТРАТЕГІЇ В РЕАЛЬНОМУ ЧАСІ",
+        "GRY STRATEGICZNE CZASU RZECZYWISTEGO"
+      ],
+      "СТРАТЭГІІ|Ў РЭАЛЬНЫМ ЧАСЕ"
+    ],
+    [
+      "#home_tags_section .home_title",
+      "split-heading",
+      [
+        "THIRD PERSON SHOOTERS",
+        "ШУТЕРЫ ОТ ТРЕТЬЕГО ЛИЦА",
+        "СТРІЛЯНКИ ВІД ТРЕТЬОЇ ОСОБИ",
+        "GRY TPS"
+      ],
+      "ШУТАРЫ|АД ТРЭЦЯЙ АСОБЫ"
+    ],
+    [
+      ".discount_pct",
+      "data-tooltip-text",
+      [
+        "Limited-time discount off the regular price",
+        "Процент временной скидки от обычной цены",
+        "Тимчасова знижка, що зменшує звичайну ціну.",
+        "Ograniczona czasowo zniżka od ceny regularnej"
+      ],
+      "Часовая зніжка ад звычайнай цаны"
+    ],
+    [
+      ".discount_pct",
+      "data-tooltip-text",
+      [
+        "In addition to the bundle discount, one or more items in this bundle has a limited-time discount, making the total discount larger",
+        "Кроме скидки на набор, на один или более продуктов в нём действует временная скидка, поэтому общая скидка получается больше",
+        "Окрім знижки на комплект, на один або кілька продуктів у цьому комплекті також діє тимчасова знижка, тому загальний обсяг знижки ще більший.",
+        "Oprócz zniżki za zestaw, co najmniej jeden produkt w tym zestawie ma ograniczoną czasowo zniżkę, co zwiększa zniżkę całkowitą."
+      ],
+      "Агульная зніжка большая, бо ў дадатак да зніжкі на набор дзейнічае часовая зніжка на адзін або некалькі тавараў у ім."
+    ],
+    [
+      ".top_sellers_info",
+      "data-tooltip-text",
+      [
+        "Top games based on all sources of revenue, including from DLC and in-game purchases.",
+        "Лучшие игры по объёму всей выручки, включая продажи доп. контента и внутриигровые покупки.",
+        "Хіти продажу, виокремлені на основі всіх джерел доходу, серед яких і завантажуваний вміст та внутрішньоігрові придбання.",
+        "Najlepsze gry na podstawie wszystkich źródeł przychodów, w tym z DLC i zakupów w grze."
+      ],
+      "Гульні з найбольшай агульнай выручкай, уключаючы продаж дадатковага змесціва і пакупкі ў гульні."
+    ],
+    [
+      "a.btnv6_white_transparent",
+      "data-tooltip-text",
+      [
+        "Click to view all recently updated titles",
+        "Нажмите, чтобы просмотреть все недавно обновлённые продукты",
+        "Клацніть для перегляду всіх нещодавно оновлених продуктів",
+        "Kliknij, aby zobaczyć wszystkie ostatnio zaktualizowane produkty"
+      ],
+      "Націсніце, каб паглядзець усе нядаўна абноўленыя прадукты"
+    ],
+    [
+      ".hero_stat",
+      "tooltip-line",
+      [
+        "%1$s% of the %2$s user reviews for this game are positive.",
+        "%1$s% из %2$s обзоров положительные.",
+        "%1$s% з %2$s рецензій на цю гру є позитивними.",
+        "%1$s% z %2$s recenzji użytkowników dla tej gry jest pozytywnych."
+      ],
+      "Станоўчых водгукаў: %1$s% з %2$s."
+    ],
+    [
+      ".hero_stat",
+      "tooltip-line",
+      [
+        "This product has experienced one or more periods of off-topic review activity. Based on your preferences, the reviews within these periods have been excluded from this product's Review Score.",
+        "Замечены периоды обзоров не по теме. Учитывая ваши настройки, мы исключили эти обзоры из общего рейтинга.",
+        "Цей продукт зазнав один чи більше періодів непритаманної активності рецензій. Згідно з вашими налаштуваннями такі рецензії не впливатимуть на загальну оцінку продукту.",
+        "Historia recenzji tego produktu posiada przynajmniej jeden okres występowania recenzji nie na temat. Zgodnie z twoimi preferencjami recenzje pochodzące z tych okresów nie są uwzględniane w jego ocenie."
+      ],
+      "Раней гэты прадукт атрымліваў водгукі па-за тэмай. Паводле вашых налад яны выключаны з агульнай ацэнкі."
+    ],
+    [
+      "span.discount_aria_label",
+      "text",
+      [
+        "%1$s% off. %2$s normally, discounted to %3$s",
+        "Скидка — %1$s%. Обычная цена — %2$s, цена со скидкой — %3$s",
+        "Знижка %1$s%. Зазвичай %2$s, знижено до %3$s.",
+        "%1$s% zniżki. Standardowa cena to %2$s, obniżona do %3$s."
+      ],
+      "Зніжка %1$s%. Звычайная цана — %2$s, са зніжкай — %3$s."
+    ],
+    [
+      ".prepurchase_tag",
+      "text",
+      [
+        "Pre-Purchase",
+        "Pre-purchase",
+        "Preorder",
+        "Предзаказ",
+        "Замовити",
+        "Przedsprzedaż"
+      ],
+      "Перадзамова"
+    ],
+    [
+      ".T7waTVmQ-5w- > div",
+      "text",
+      [
+        "Now through Jan 4, 2027",
+        "До 4 янв. 2027 г.",
+        "До 4 січ. 2027 р.",
+        "Już teraz do 4 sty 2027"
+      ],
+      "Да 4 студзеня 2027 г."
+    ],
+    [
+      "#home_tags_section .home_title",
+      "split-heading",
+      [
+        "СТРАТЕГИИ В РЕАЛЬНОМ ВРЕМЕНИ"
+      ],
+      "СТРАТЭГІІ Ў РЭАЛЬНЫМ ЧАСЕ"
+    ],
+    [
+      "#home_tags_section .home_title",
+      "split-heading",
+      [
+        "DRIVING SIMULATORS",
+        "СИМУЛЯТОРЫ ВОЖДЕНИЯ",
+        "СИМУЛЯТОРИ ВОДІННЯ",
+        "SYMULATORY JAZDY"
+      ],
+      "СІМУЛЯТАРЫ|КІРАВАННЯ"
+    ],
+    [
+      "#home_tags_section .home_title",
+      "split-heading",
+      [
+        "HACK & SLASH GAMES",
+        "СЛЭШЕРЫ",
+        "РУБАНКИ",
+        "GRY HACK AND SLASH"
+      ],
+      "СЛЭШАРЫ"
     ]
   ],
   "new": [
@@ -1068,6 +1730,2949 @@
         "Znajdź więcej kuratorów"
       ],
       "Знайсці больш куратараў"
+    ]
+  ],
+  "awards-2026": [
+    [
+      "._04ddfpX21jg-, .yMTtqxdIyFc-",
+      "text",
+      [
+        "The 2026 Steam Awards",
+        "Премия Steam 2026 года",
+        "Нагороди Steam 2026",
+        "Nagrody Steam 2026"
+      ],
+      "Прэмія Steam 2026 года"
+    ],
+    [
+      "div.HbIPGp6WNus-",
+      "text",
+      [
+        "10th Anniversary",
+        "10-я годовщина",
+        "10-та річниця",
+        "10 rocznica"
+      ],
+      "10-годдзе"
+    ],
+    [
+      "div.ZnwT7xv7y5w-",
+      "text",
+      [
+        "VOTE NOW!",
+        "ГОЛОСУЙТЕ!",
+        "ГОЛОСУЙТЕ ЗАРАЗ!",
+        "ZAGŁOSUJ TERAZ!"
+      ],
+      "ГАЛАСУЙЦЕ!"
+    ],
+    [
+      "div.ZnwT7xv7y5w-",
+      "text",
+      [
+        "You've chosen the nominees - now we need your help in choosing the winners!",
+        "Вы выбрали номинантов — теперь пришла пора выбрать победителей!",
+        "Ви обрали номінантів — тепер час вибирати переможців!",
+        "Wybraliście nominowanych, ale teraz potrzebujemy waszej pomocy w wybraniu zwycięzców!"
+      ],
+      "Вы ўжо вылучылі намінантаў. Цяпер выберыце пераможцаў!"
+    ],
+    [
+      "div.ZnwT7xv7y5w-",
+      "text",
+      [
+        "Cast your vote until 2 January at %1$s.",
+        "Проголосуйте до 2 января в %1$s",
+        "Віддайте свій голос до 2 січня о %1$s.",
+        "Oddajcie swoje głosy do 2 stycznia %1$s."
+      ],
+      "Галасуйце да 21:00 2 студзеня па мінскім часе."
+    ],
+    [
+      "div.ZnwT7xv7y5w-",
+      "text",
+      [
+        "Winners announced here when voting ends.",
+        "Победители будут объявлены здесь после завершения голосования.",
+        "Переможців буде оголошено тут після завершення голосування.",
+        "Zwycięzcy zostaną ogłoszeni tutaj po zakończeniu głosowania."
+      ],
+      "Пасля заканчэння галасавання мы абвесцім тут пераможцаў."
+    ],
+    [
+      ".py5WPGHorzU- > div",
+      "text",
+      [
+        "Cast your vote for one of these finalists during the Winter Sale:",
+        "Вы можете проголосовать за одного из финалистов во время зимней распродажи:",
+        "Голосуйте за одного з цих фіналістів під час зимового розпродажу:",
+        "Podczas zimowej wyprzedaży oddaj swój głos na jednego z tych finalistów:"
+      ],
+      "Падчас зімовага распродажу прагаласуйце за аднаго з фіналістаў."
+    ],
+    [
+      "button.MxGu-7fjHRM-",
+      "text",
+      [
+        "Vote",
+        "Голосуйте",
+        "Голосуйте",
+        "Głosuj"
+      ],
+      "Галасаваць"
+    ],
+    [
+      "div.fgP1V-Un4bE-",
+      "text",
+      [
+        "Frequently Asked Questions",
+        "Вопросы и ответы",
+        "Відповіді на часті запитання",
+        "Najczęściej zadawane pytania"
+      ],
+      "Пытанні і адказы"
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "Who is eligible to vote?",
+        "Кто может голосовать?",
+        "Хто має право голосувати?",
+        "Kto może głosować?"
+      ],
+      "Хто можа галасаваць?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "Any",
+        "Все пользователи с",
+        "Усі",
+        "W głosowaniu Nagród Steam mogą wziąć udział"
+      ],
+      "Галасаваць могуць усе, хто мае"
+    ],
+    [
+      ".i5XsEuAlH74- a",
+      "text",
+      [
+        "non-limited Steam account",
+        "аккаунтами без ограничений",
+        "акаунти Steam, які не мають обмежень",
+        "wszystkie konta Steam, które nie mają ograniczeń"
+      ],
+      "ўліковы запіс Steam без абмежаванняў"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "can vote in the Steam Awards.",
+        "могут голосовать на премии Steam.",
+        ".",
+        "."
+      ],
+      "."
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "How long do I have to vote for each category?",
+        "Каковы сроки голосования?",
+        "Скільки у мене часу для голосування у кожній категорії?",
+        "Ile mam czasu na zagłosowanie w każdej kategorii?"
+      ],
+      "Калі можна галасаваць?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "Voting is open for all categories starting 17 Dec 2026, %1$s, and will be available until 2 Jan 2027, %2$s.",
+        "Все категории будут открыты для голосования с 17 дек. 2026 г., %1$s до 2 янв. 2027 г., %2$s.",
+        "Голосування у всіх категоріях почнеться 17 груд. 2026 р., %1$s і триватиме до 2 січ. 2027 р., %2$s.",
+        "Głosowanie na wszystkie kategorie rozpocznie się 17 gru 2026, %1$s i potrwa do 2 sty 2027, %2$s."
+      ],
+      "Галасаванне ва ўсіх катэгорыях ідзе з 21:00 17 снежня 2026 года да 21:00 2 студзеня 2027 года па мінскім часе."
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "How many times can I vote?",
+        "За сколько игр можно проголосовать?",
+        "Скільки разів я можу голосувати?",
+        "Ile razy mogę zagłosować?"
+      ],
+      "За колькі гульняў можна прагаласаваць?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "You can cast a vote for each of the eleven categories.",
+        "Вы можете проголосовать за одну игру в каждой из одиннадцати категорий.",
+        "Ви можете віддати свій голос у кожній з одинадцяти категорій.",
+        "Możesz oddać głos w każdej z 11 kategorii."
+      ],
+      "Вы можаце прагаласаваць за адну гульню ў кожнай катэгорыі."
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "Can I change my vote?",
+        "Можно ли изменить свой голос?",
+        "Чи можна змінити свій голос?",
+        "Czy mogę zmienić swój głos?"
+      ],
+      "Ці можна змяніць свой выбар?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "Yes, you can change your vote up until voting ends.",
+        "Да, вы можете изменить свой голос до завершения голосования.",
+        "Так, ви можете змінити свій вибір до кінця голосування.",
+        "Tak, możesz zmienić swój głos przed zakończeniem głosowania."
+      ],
+      "Так, вы можаце змяніць свой выбар да канца галасавання."
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "When will the winners be announced?",
+        "Когда объявят победителей?",
+        "Коли буде оголошено переможців?",
+        "Kiedy zostaną ogłoszeni zwycięzcy?"
+      ],
+      "Калі абвесцяць пераможцаў?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "All winners will be announced here on 2 Jan 2027, %1$s.",
+        "Победители будут объявлены здесь 2 янв. 2027 г., %1$s.",
+        "Усі переможці будуть оголошені на цій сторінці 2 січ. 2027 р., %1$s.",
+        "Wszyscy zwycięzcy zostaną ogłoszeni tutaj 2 sty 2027, %1$s."
+      ],
+      "Усіх пераможцаў абвесцім тут 2 студзеня 2027 года а 21:00 па мінскім часе."
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "What do the winning games get?",
+        "Что получат игры-победители?",
+        "Що отримають ігри-переможці?",
+        "Co otrzymają zwycięzcy?"
+      ],
+      "Што атрымаюць гульні-пераможцы?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "A beautiful physical Steam Awards trophy shipped to the developers' offices and a virtual trophy on the game's store page. Not only that, but we all shall forever remember the game as winner of The Steam Awards!",
+        "Настоящий трофей премии Steam будет отправлен в офис разработчиков, а на страницу игры в магазине будет добавлена его виртуальная версия. Более того, игру навсегда запомнят как победителя премии Steam!",
+        "Прекрасний трофей нагород Steam, який ми надішлемо розробникам, та його віртуальну копію, яка прикрашатиме сторінку гри в крамниці. І не тільки це — ми всі завжди будемо пам’ятати цю гру як переможця нагород Steam!",
+        "Piękne trofeum w wersji fizycznej wysłane do biur producentów i wirtualne trofeum na stronę gry w sklepie. I na tym nie koniec, bo na zawsze zapamiętamy grę jako tę, która zwyciężyła w Nagrodach Steam!"
+      ],
+      "Мы дашлём трафей Прэміі Steam у офіс распрацоўшчыкаў, а яго віртуальную копію змесцім на старонцы гульні ў краме. І мы назаўсёды запомнім гэтую гульню як пераможцу Прэміі Steam!"
+    ],
+    [
+      "div.ZXN6hW5Lex4-",
+      "text",
+      [
+        "How were the finalists chosen?",
+        "Как происходил отбор финалистов?",
+        "Як обирали фіналістів?",
+        "W jaki sposób zostali wybrani finaliści?"
+      ],
+      "Як выбралі фіналістаў?"
+    ],
+    [
+      "div.i5XsEuAlH74-",
+      "text",
+      [
+        "The finalists were chosen by your nominations! Games are eligible across each of the platform categories (Game Of The Year, VR Game Of The Year, and Best Game on Deck) as well as two non-platform categories.",
+        "В финал вышли игры, которые номинировали пользователи! Каждая игра может претендовать на победу в категориях «Игра года», «Игра года в виртуальной реальности», «Лучшая игра на Steam Deck» и ещё двух, не связанных с платформами.",
+        "Фіналісти — ігри, які ви номінували! Ігри можуть претендувати на перемогу в категорії відповідної платформи («Гра року», «Гра року з ВР» або «Найкраща гра на Steam Deck») і ще двох категоріях, що не залежать від платформи.",
+        "Finaliści zostali wybrani drogą waszych nominacji! Gry mogą znaleźć się w kategoriach dla każdej platformy (gra roku, gra VR roku, najlepsza gra na Steam Decku) oraz w dwóch innych kategoriach."
+      ],
+      "Фіналістаў вылучылі вы! Гульня можа прэтэндаваць на перамогу ў катэгорыях «Гульня года», «VR-гульня года», «Найлепшая гульня на Steam Deck» і яшчэ ў дзвюх катэгорыях, не звязаных з платформай."
+    ],
+    [
+      "title",
+      "text",
+      [
+        "The 2026 Steam Awards",
+        "Премия Steam 2026 года",
+        "Нагороди Steam 2026",
+        "Nagrody Steam 2026"
+      ],
+      "Прэмія Steam 2026 года"
+    ]
+  ],
+  "replay": [
+    [
+      ".-mKNEpPKN5M-",
+      "number",
+      [
+        "You completed %1$s achievement sets",
+        "Вы завершили наборы достижений: %1$s",
+        "Вы завершили %1$s наборов достижений",
+        "Ви завершили набори досягнень: %1$s",
+        "Ukończone zestawy osiągnięć: %1$s",
+        "Ukończono zestawy osiągnięć: %1$s",
+        "Ukończono %1$s zestawów osiągnięć"
+      ],
+      "Поўных набораў дасягненняў — %1$s"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "%1$s completed %2$s achievement sets"
+      ],
+      "Поўных набораў дасягненняў у %1$s — %2$s"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "You completed an achievement set",
+        "Вы завершили набор достижений",
+        "Ви завершили набір досягнень",
+        "Ukończono zestaw osiągnięć"
+      ],
+      "Вы сабралі поўны набор дасягненняў"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "%1$s completed an achievement set"
+      ],
+      "Поўны набор дасягненняў у %1$s"
+    ],
+    [
+      ".StUNQDVAfNU-",
+      "text",
+      [
+        "Completed Achievement Sets",
+        "Завершённые наборы достижений",
+        "Завершенные наборы достижений",
+        "Завершені набори досягнень",
+        "Завершаныя achievement sets",
+        "ЗАВЕРШАНЫЯ ACHIEVEMENT SETS",
+        "Ukończone zestawy osiągnięć"
+      ],
+      "Завершаныя наборы дасягненняў"
+    ],
+    [
+      ".DAchNZZ5Ehc-",
+      "text",
+      [
+        "Set completed this year"
+      ],
+      "Набор завершаны сёлета"
+    ],
+    [
+      ".DAchNZZ5Ehc-",
+      "text",
+      [
+        "Sets completed this year"
+      ],
+      "Наборы завершаны сёлета"
+    ],
+    [
+      ".QmhkfdiUWDg-, ._8WRQsONHu0E-",
+      "text",
+      [
+        "Completed %1$s"
+      ],
+      "Завершана %1$s"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "Вы завершили наборы достижений:",
+        "Ви завершили набори досягнень:",
+        "Ukończone zestawy osiągnięć:",
+        "Ukończono zestawy osiągnięć:"
+      ],
+      "Поўных набораў дасягненняў —"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "You completed",
+        "Вы завершили",
+        "Ukończono"
+      ],
+      "Поўных набораў дасягненняў —"
+    ],
+    [
+      ".-mKNEpPKN5M-",
+      "text",
+      [
+        "achievement sets",
+        "набора достижений",
+        "наборов достижений",
+        "zestawy osiągnięć",
+        "zestawów osiągnięć"
+      ],
+      ""
+    ],
+    [
+      ".nbjVLh9MBsI-, .nbjVLh9MBsI- :is(h1,h2,h3,[role=\"heading\"],.DialogHeader)",
+      "text",
+      [
+        "Share Your Replay",
+        "Поделитесь своими итогами",
+        "Поділіться своїм підсумком року",
+        "Udostępnij swoje podsumowanie roku",
+        "Падзяліцеся сваімі вынікамі"
+      ],
+      "Абагуліце свае вынікі"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [data-selected] *, .Q2DyPWUDi4o- :is(button,[role=\"radio\"]), .Q2DyPWUDi4o- :is(button,[role=\"radio\"]) *",
+      "text",
+      [
+        "Square",
+        "Квадратный",
+        "Квадратний",
+        "Kwadratowy",
+        "1080x1080",
+        "Квадрат",
+        "Квадратний формат"
+      ],
+      "Квадратны"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [data-selected] *, .Q2DyPWUDi4o- :is(button,[role=\"radio\"]), .Q2DyPWUDi4o- :is(button,[role=\"radio\"]) *",
+      "text",
+      [
+        "Wide",
+        "Широкий",
+        "Szeroki",
+        "1200x628",
+        "Растянуть по ширине",
+        "Горизонтальный",
+        "Горизонтальний",
+        "Poziomy"
+      ],
+      "Гарызантальны"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [data-selected] *, .Q2DyPWUDi4o- :is(button,[role=\"radio\"]), .Q2DyPWUDi4o- :is(button,[role=\"radio\"]) *",
+      "text",
+      [
+        "Tall",
+        "Высокий",
+        "Високий",
+        "Wysoki",
+        "1080x1920",
+        "Растянуть по высоте",
+        "Pionowy",
+        "Вертикальный",
+        "Вертикальний",
+        "Portrait"
+      ],
+      "Вертыкальны"
+    ],
+    [
+      "._8lZMozWam5E-",
+      "text",
+      [
+        "Workshop Subscriptions",
+        "Подписки на работы в мастерской",
+        "Підписки в майстерні",
+        "Subskrypcje przedmiotów z warsztatu",
+        "Workshop Item Subscriptions"
+      ],
+      "Падпіскі ў Майстэрні"
+    ],
+    [
+      "svg .recharts-polar-angle-axis :is(text,tspan)",
+      "text",
+      [
+        "Hack and Slash",
+        "Слэшер",
+        "Рубанина",
+        "Hack and slash"
+      ],
+      "Слэшар"
+    ],
+    [
+      "svg .recharts-polar-angle-axis :is(text,tspan)",
+      "text",
+      [
+        "CRPG",
+        "Компьютерная ролевая игра",
+        "Комп’ютерна рольова гра"
+      ],
+      "Камп’ютарная ролевая гульня"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [role=\"radio\"]",
+      "aria-label",
+      [
+        "Square",
+        "Квадратный",
+        "Квадратний",
+        "Kwadratowy",
+        "1080x1080",
+        "Квадрат",
+        "Квадратний формат"
+      ],
+      "Квадратны"
+    ],
+    [
+      "img.OhzkShN1Hmk-",
+      "alt",
+      [
+        "SQUARE FORMAT BEST FOR: INSTAGRAM FEED",
+        "КВАРДРАТНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ ЛЕНТЫ INSTAGRAM",
+        "КВАДРАТНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ СТРІЧКИ В INSTAGRAM",
+        "KWADRATOWY OBRAZ NAJLEPSZY DLA: AKTUALNOŚCI NA INSTAGRAMIE"
+      ],
+      "КВАДРАТНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ СТУЖКІ INSTAGRAM"
+    ],
+    [
+      ".WmQZPmrxN60- > div",
+      "text",
+      [
+        "SQUARE FORMAT BEST FOR: INSTAGRAM FEED",
+        "КВАРДРАТНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ ЛЕНТЫ INSTAGRAM",
+        "КВАДРАТНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ СТРІЧКИ В INSTAGRAM",
+        "KWADRATOWY OBRAZ NAJLEPSZY DLA: AKTUALNOŚCI NA INSTAGRAMIE"
+      ],
+      "КВАДРАТНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ СТУЖКІ INSTAGRAM"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [role=\"radio\"]",
+      "aria-label",
+      [
+        "Wide",
+        "Широкий",
+        "Szeroki",
+        "1200x628",
+        "Растянуть по ширине",
+        "Горизонтальный",
+        "Горизонтальний",
+        "Poziomy"
+      ],
+      "Гарызантальны"
+    ],
+    [
+      "img.OhzkShN1Hmk-",
+      "alt",
+      [
+        "WIDE FORMAT BEST FOR: TWITTER / FACEBOOK",
+        "ГОРИЗОНТАЛЬНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ ТВИТТЕРА И FACEBOOK",
+        "ГОРИЗОНТАЛЬНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ TWITTER, FACEBOOK",
+        "SZEROKI OBRAZ NAJLEPSZY DLA: TWITTERA I FACEBOOKA"
+      ],
+      "ГАРЫЗАНТАЛЬНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ X І FACEBOOK"
+    ],
+    [
+      ".WmQZPmrxN60- > div",
+      "text",
+      [
+        "WIDE FORMAT BEST FOR: TWITTER / FACEBOOK",
+        "ГОРИЗОНТАЛЬНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ ТВИТТЕРА И FACEBOOK",
+        "ГОРИЗОНТАЛЬНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ TWITTER, FACEBOOK",
+        "SZEROKI OBRAZ NAJLEPSZY DLA: TWITTERA I FACEBOOKA"
+      ],
+      "ГАРЫЗАНТАЛЬНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ X І FACEBOOK"
+    ],
+    [
+      ".Q2DyPWUDi4o- [data-selected], .Q2DyPWUDi4o- [role=\"radio\"]",
+      "aria-label",
+      [
+        "Tall",
+        "Высокий",
+        "Високий",
+        "Wysoki",
+        "1080x1920",
+        "Растянуть по высоте",
+        "Pionowy",
+        "Вертикальный",
+        "Вертикальний",
+        "Portrait"
+      ],
+      "Вертыкальны"
+    ],
+    [
+      "img.OhzkShN1Hmk-",
+      "alt",
+      [
+        "TALL FORMAT BEST FOR: STORIES ON INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST",
+        "ВЕРТИКАЛЬНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST",
+        "ВЕРТИКАЛЬНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ ІСТОРІЙ В INSTAGRAM, FACEBOOK, SNAPCHAT, TIKTOK, PINTEREST",
+        "PIONOWY OBRAZ NAJLEPSZY DLA: RELACJI NA INSTAGRAMIE, FACEBOOKU, SNAPCHACIE, TIKTOKU, PINTEREŚCIE"
+      ],
+      "ВЕРТЫКАЛЬНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST"
+    ],
+    [
+      ".WmQZPmrxN60- > div",
+      "text",
+      [
+        "TALL FORMAT BEST FOR: STORIES ON INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST",
+        "ВЕРТИКАЛЬНЫЙ ФОРМАТ — ЛУЧШЕ ВСЕГО ПОДХОДИТ ДЛЯ INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST",
+        "ВЕРТИКАЛЬНИЙ ФОРМАТ Є ОПТИМАЛЬНИМ ДЛЯ ІСТОРІЙ В INSTAGRAM, FACEBOOK, SNAPCHAT, TIKTOK, PINTEREST",
+        "PIONOWY OBRAZ NAJLEPSZY DLA: RELACJI NA INSTAGRAMIE, FACEBOOKU, SNAPCHACIE, TIKTOKU, PINTEREŚCIE"
+      ],
+      "ВЕРТЫКАЛЬНЫ ФАРМАТ — НАЙЛЕПШ ПАДЫХОДЗІЦЬ ДЛЯ INSTAGRAM / FACEBOOK / SNAPCHAT / TIKTOK / PINTEREST"
+    ],
+    [
+      ".nbjVLh9MBsI- [title], .nbjVLh9MBsI- [aria-label], .Q2DyPWUDi4o- [title], .Q2DyPWUDi4o- [aria-label]",
+      "title",
+      [
+        "Previous format",
+        "Предыдущий формат",
+        "Попередній формат",
+        "Poprzedni format"
+      ],
+      "Папярэдні фармат"
+    ],
+    [
+      ".nbjVLh9MBsI- [title], .nbjVLh9MBsI- [aria-label], .Q2DyPWUDi4o- [title], .Q2DyPWUDi4o- [aria-label]",
+      "aria-label",
+      [
+        "Previous format",
+        "Предыдущий формат",
+        "Попередній формат",
+        "Poprzedni format"
+      ],
+      "Папярэдні фармат"
+    ],
+    [
+      ".nbjVLh9MBsI- [title], .nbjVLh9MBsI- [aria-label], .Q2DyPWUDi4o- [title], .Q2DyPWUDi4o- [aria-label]",
+      "title",
+      [
+        "Next format",
+        "Следующий формат",
+        "Наступний формат",
+        "Następny format"
+      ],
+      "Наступны фармат"
+    ],
+    [
+      ".nbjVLh9MBsI- [title], .nbjVLh9MBsI- [aria-label], .Q2DyPWUDi4o- [title], .Q2DyPWUDi4o- [aria-label]",
+      "aria-label",
+      [
+        "Next format",
+        "Следующий формат",
+        "Наступний формат",
+        "Następny format"
+      ],
+      "Наступны фармат"
+    ],
+    [
+      "[role=\"option\"], [role=\"option\"] *, [role=\"combobox\"], [role=\"combobox\"] *, .nbjVLh9MBsI- [data-selected]",
+      "text",
+      [
+        "Private",
+        "Скрыть",
+        "Приватно",
+        "Prywatna"
+      ],
+      "Схаваць"
+    ],
+    [
+      "[role=\"option\"], [role=\"option\"] *, [role=\"combobox\"], [role=\"combobox\"] *, .nbjVLh9MBsI- [data-selected]",
+      "text",
+      [
+        "Friends Only",
+        "Только для друзей",
+        "Лише друзі",
+        "Tylko znajomi"
+      ],
+      "Толькі для сяброў"
+    ],
+    [
+      "[role=\"option\"], [role=\"option\"] *, [role=\"combobox\"], [role=\"combobox\"] *, .nbjVLh9MBsI- [data-selected]",
+      "text",
+      [
+        "Public",
+        "Для всех",
+        "Загальнодоступно",
+        "Publiczna"
+      ],
+      "Для ўсіх"
+    ],
+    [
+      ".JaQ-T-PjTIE-, .f5HUQVPUdec-",
+      "text",
+      [
+        "STEAM REPLAY",
+        "ИТОГИ STEAM",
+        "ПІДСУМОК",
+        "PODSUMOWANIE"
+      ],
+      "ВЫНІКІ STEAM"
+    ],
+    [
+      ".JaQ-T-PjTIE-, .f5HUQVPUdec-",
+      "text",
+      [
+        "ГОДА",
+        "РОКУ В STEAM",
+        "ROKU NA STEAM"
+      ],
+      ""
+    ],
+    [
+      ":is(.JaQ-T-PjTIE-, .f5HUQVPUdec-) .kkyHSOoHkBo-",
+      "text",
+      [
+        "%1$s's",
+        "%1$s:",
+        "UŻYTKOWNIKA %1$s"
+      ],
+      "%1$s"
+    ],
+    [
+      "title",
+      "text",
+      [
+        "%1$s's STEAM REPLAY %2$s",
+        "%1$s ИТОГИ STEAM %2$s ГОДА",
+        "%1$s: ПІДСУМОК %2$s РОКУ В STEAM",
+        "PODSUMOWANIE %2$s ROKU NA STEAM UŻYTKOWNIKA %1$s"
+      ],
+      "%1$s — ВЫНІКІ STEAM %2$s"
+    ],
+    [
+      "title",
+      "number",
+      [
+        "STEAM REPLAY %1$s",
+        "ИТОГИ STEAM %1$s ГОДА",
+        "ПІДСУМОК %1$s РОКУ В STEAM",
+        "PODSUMOWANIE %1$s ROKU NA STEAM"
+      ],
+      "ВЫНІКІ STEAM %1$s"
+    ],
+    [
+      ".W4trmjGNSRU-",
+      "number",
+      [
+        "%1$s Days",
+        "%1$s Day",
+        "%1$s дн.",
+        "%1$s dni",
+        "%1$s dzień",
+        "%1$s день",
+        "%1$s дня",
+        "%1$s дней",
+        "%1$s дні",
+        "%1$s днів"
+      ],
+      "%1$s дз."
+    ],
+    [
+      ".u-YbBUhUNi4-",
+      "text",
+      [
+        "New,",
+        "Новые",
+        "Новинки:",
+        "Nowe,"
+      ],
+      "Новыя"
+    ],
+    [
+      ".u-YbBUhUNi4-",
+      "text",
+      [
+        "Recent, and",
+        "Недавние",
+        ", нещодавні:",
+        "ostatnie i"
+      ],
+      "Нядаўнія"
+    ],
+    [
+      ".u-YbBUhUNi4-",
+      "text",
+      [
+        "Classic Games",
+        "Классические",
+        ", класичні:",
+        "klasyczne gry"
+      ],
+      "Класічныя"
+    ],
+    [
+      ".w90fTGcoprY-",
+      "text",
+      [
+        "Visit Store Page",
+        "Открыть страницу в магазине",
+        "Переглянути сторінку в крамниці",
+        "Odwiedź stronę w sklepie"
+      ],
+      "Адкрыць старонку ў Краме"
+    ],
+    [
+      ".-xudksguE4c-",
+      "text",
+      [
+        "View All Achievements",
+        "Все достижения",
+        "Усі досягнення",
+        "Wyświetl wszystkie osiągnięcia"
+      ],
+      "Усе дасягненні"
+    ],
+    [
+      ".gn8JVlch6ck-",
+      "text",
+      [
+        "Timeline View",
+        "в хронологическом порядке",
+        "Хронологія",
+        "Widok siatki według miesiąca"
+      ],
+      "Па месяцах"
+    ],
+    [
+      ".gn8JVlch6ck-",
+      "text",
+      [
+        "Grid View",
+        "сеткой",
+        "Сітка",
+        "Widok siatki"
+      ],
+      "Сеткай"
+    ],
+    [
+      ".gn8JVlch6ck-",
+      "text",
+      [
+        "Vertical Timeline View",
+        "вертикально",
+        "Стрічка",
+        "Widok pionowej osi czasu"
+      ],
+      "Храналогія"
+    ],
+    [
+      ".AaLwkqnF2i0-",
+      "text",
+      [
+        "'Controller' denotes playtime with an active Controller being used, or playtime on a Steam Deck.",
+        "«С контроллером» — это время использования контроллеров и Steam Deck.",
+        "«З контролером» — весь ігровий час з використанням під’єднаного контролера або Steam Deck.",
+        "Czas rozgrywki z użyciem kontrolera wskazuje na czas aktywnego używania kontrolera lub rozgrywkę na Steam Decku."
+      ],
+      "«З кантролерам» — гэта час выкарыстання кантролераў і Steam Deck."
+    ],
+    [
+      ".AaLwkqnF2i0-",
+      "text",
+      [
+        "Steam Replay %1$s includes all of your play time between the first second of January 1 and the last second of December 14 (GMT).",
+        "Итоги Steam %1$s года включают всё ваше игровое время с первой секунды 1 января до последней секунды 14 декабря (по Гринвичу).",
+        "Підсумок %1$s року в Steam включає весь ваш ігровий час із першої секунди 1 січня до останньої секунди 14 грудня (за Гринвічем).",
+        "Podsumowanie %1$s roku na Steam uwzględnia cały czas rozgrywki między pierwszą sekundą 1 stycznia a ostatnią sekundą 14 grudnia czasu uniwersalnego."
+      ],
+      "Вынікі Steam %1$s года ўключаюць увесь ваш гульнявы час з першай секунды 1 студзеня да апошняй секунды 14 снежня (па Грынвічы)."
+    ],
+    [
+      ".ySFSB-zdEDg-",
+      "text",
+      [
+        "Unlocked",
+        "Розблоковано",
+        "Odblokowane"
+      ],
+      "Атрымана"
+    ],
+    [
+      ".ySFSB-zdEDg-",
+      "text",
+      [
+        "This Year",
+        "цього року",
+        "w tym roku",
+        "за год"
+      ],
+      "сёлета"
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "Надеемся,",
+        "Сподіваємось, користувачу",
+        "Użytkownik"
+      ],
+      "Спадзяёмся, што"
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "had fun playing in the military sandbox.",
+        "получил(а) удовольствие, играя в военной песочнице.",
+        "було весело грати в цю військову пісочницю.",
+        "bawił się przednio w wojskowej piaskownicy."
+      ],
+      "добра пабавіў(-ла) час у вайсковай пясочніцы."
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "Cheaper than a divorce. More fun than couples therapy.",
+        "Дешевле развода. Веселее семейной терапии.",
+        "Дешевше за розлучення. Веселіше за сімейну терапію.",
+        "Tańsze niż rozwód. Więcej frajdy niż terapia dla par."
+      ],
+      "Танней за развод. Весялей за сямейную тэрапію."
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "Why watch a horror movie when",
+        "Навіщо дивитися фільм жахів, якщо",
+        "Po co oglądać horror, skoro użytkownik"
+      ],
+      "Навошта глядзець фільм жахаў, калі"
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "could live in one?",
+        "може жити в ньому?",
+        "może przeżyć go na własnej skórze?"
+      ],
+      "можа апынуцца ў ім?"
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "Зачем смотреть фильм ужасов, если в нём можно жить?"
+      ],
+      "Навошта глядзець фільм жахаў, калі ў ім можна жыць?"
+    ],
+    [
+      ".HB60LBSLoqU-",
+      "text",
+      [
+        "Writing is harder work than people thought.",
+        "Быть писательницей труднее, чем кажется.",
+        "Писати — важче, ніж здається.",
+        "Pisanie to cięższa praca, niż mogłoby się wydawać."
+      ],
+      "Пісаць цяжэй, чым здаецца."
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Add Profile Showcase",
+        "Добавить витрину профиля",
+        "Додати вітрину профілю",
+        "Dodaj gablotę profilu"
+      ],
+      "Дадаць вітрыну профілю"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Copy Link",
+        "Скопировать ссылку",
+        "Копіювати посилання",
+        "Skopiuj link"
+      ],
+      "Скапіраваць спасылку"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Copy Link",
+        "Скопировать ссылку",
+        "Копіювати посилання",
+        "Skopiuj link"
+      ],
+      "Скапіраваць спасылку"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Copy Link",
+        "Скопировать ссылку",
+        "Копіювати посилання",
+        "Skopiuj link"
+      ],
+      "Скапіраваць спасылку"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Copied!",
+        "Скопировано!",
+        "Скопійовано!",
+        "Skopiowano!"
+      ],
+      "Скапіравана!"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Copied!",
+        "Скопировано!",
+        "Скопійовано!",
+        "Skopiowano!"
+      ],
+      "Скапіравана!"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Copied!",
+        "Скопировано!",
+        "Скопійовано!",
+        "Skopiowano!"
+      ],
+      "Скапіравана!"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Change privacy settings to enable link sharing",
+        "Измените настройки приватности, чтобы поделиться ссылкой",
+        "Змініть налаштування приватності, щоб поділитися посиланням",
+        "Zmień ustawienia prywatności, by włączyć udostępnianie linków."
+      ],
+      "Змяніце налады прыватнасці, каб падзяліцца спасылкай"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Change privacy settings to enable link sharing",
+        "Измените настройки приватности, чтобы поделиться ссылкой",
+        "Змініть налаштування приватності, щоб поділитися посиланням",
+        "Zmień ustawienia prywatności, by włączyć udostępnianie linków."
+      ],
+      "Змяніце налады прыватнасці, каб падзяліцца спасылкай"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Change privacy settings to enable link sharing",
+        "Измените настройки приватности, чтобы поделиться ссылкой",
+        "Змініть налаштування приватності, щоб поділитися посиланням",
+        "Zmień ustawienia prywatności, by włączyć udostępnianie linków."
+      ],
+      "Змяніце налады прыватнасці, каб падзяліцца спасылкай"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Failed to generate images, please try again later.",
+        "Не удалось создать изображения. Повторите попытку позже.",
+        "Не вдалося створити зображення. Будь ласка, спробуйте знову пізніше.",
+        "Nie udało się wygenerować obrazów. Spróbuj ponownie później."
+      ],
+      "Не ўдалося стварыць выявы. Паспрабуйце пазней."
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "See Full Image",
+        "Посмотреть полное изображение",
+        "Переглянути повне зображення",
+        "Zobacz pełny obraz"
+      ],
+      "Паглядзець поўную выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "See Full Image",
+        "Посмотреть полное изображение",
+        "Переглянути повне зображення",
+        "Zobacz pełny obraz"
+      ],
+      "Паглядзець поўную выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "See Full Image",
+        "Посмотреть полное изображение",
+        "Переглянути повне зображення",
+        "Zobacz pełny obraz"
+      ],
+      "Паглядзець поўную выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Language:",
+        "Язык:",
+        "Język:"
+      ],
+      "Мова:"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Check out my Steam Replay",
+        "Взгляните на мои итоги Steam",
+        "Гляньте мій підсумок року в Steam",
+        "Zobacz moje podsumowanie roku na Steam"
+      ],
+      "Зірніце на мае вынікі Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Steam Replay",
+        "Итоги Steam",
+        "Підсумок року в Steam",
+        "Podsumowanie roku na Steam"
+      ],
+      "Вынікі Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Save Image",
+        "Сохранить изображение",
+        "Зберегти зображення",
+        "Zapisz obraz"
+      ],
+      "Захаваць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Save Image",
+        "Сохранить изображение",
+        "Зберегти зображення",
+        "Zapisz obraz"
+      ],
+      "Захаваць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Save Image",
+        "Сохранить изображение",
+        "Зберегти зображення",
+        "Zapisz obraz"
+      ],
+      "Захаваць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share Image",
+        "Поделиться изображением",
+        "Поділитися зображенням",
+        "Udostępnij obraz"
+      ],
+      "Абагуліць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Share Image",
+        "Поделиться изображением",
+        "Поділитися зображенням",
+        "Udostępnij obraz"
+      ],
+      "Абагуліць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Share Image",
+        "Поделиться изображением",
+        "Поділитися зображенням",
+        "Udostępnij obraz"
+      ],
+      "Абагуліць выяву"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share Link to Your Replay",
+        "Поделиться ссылкой на итоги",
+        "Поділитися посиланням на підсумок року",
+        "Udostępnij link do podsumowania roku"
+      ],
+      "Абагуліць спасылку на вынікі"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share on Facebook",
+        "Поделиться в Facebook",
+        "Поділитися на Facebook",
+        "Udostępnij na Facebooku"
+      ],
+      "Абагуліць у Facebook"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Share on Facebook",
+        "Поделиться в Facebook",
+        "Поділитися на Facebook",
+        "Udostępnij na Facebooku"
+      ],
+      "Абагуліць у Facebook"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Share on Facebook",
+        "Поделиться в Facebook",
+        "Поділитися на Facebook",
+        "Udostępnij na Facebooku"
+      ],
+      "Абагуліць у Facebook"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share on Steam Friends Activity",
+        "Поделиться в ленте активности друзей Steam",
+        "Поділитися на сторінці діяльності друзів у Steam",
+        "Udostępnij na kanale aktywności znajomych na Steam"
+      ],
+      "Абагуліць у стужцы актыўнасці сяброў Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Share on Steam Friends Activity",
+        "Поделиться в ленте активности друзей Steam",
+        "Поділитися на сторінці діяльності друзів у Steam",
+        "Udostępnij na kanale aktywności znajomych na Steam"
+      ],
+      "Абагуліць у стужцы актыўнасці сяброў Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Share on Steam Friends Activity",
+        "Поделиться в ленте активности друзей Steam",
+        "Поділитися на сторінці діяльності друзів у Steam",
+        "Udostępnij na kanale aktywności znajomych na Steam"
+      ],
+      "Абагуліць у стужцы актыўнасці сяброў Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share on Reddit",
+        "Поделиться на Reddit",
+        "Поділитися на Reddit",
+        "Udostępnij na Reddicie"
+      ],
+      "Падзяліцца на Reddit"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Share on Reddit",
+        "Поделиться на Reddit",
+        "Поділитися на Reddit",
+        "Udostępnij na Reddicie"
+      ],
+      "Падзяліцца на Reddit"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Share on Reddit",
+        "Поделиться на Reddit",
+        "Поділитися на Reddit",
+        "Udostępnij na Reddicie"
+      ],
+      "Падзяліцца на Reddit"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share on Twitter",
+        "Поделиться в Твиттере",
+        "Поділитися у Twitter",
+        "Udostępnij na Twitterze"
+      ],
+      "Абагуліць у X"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "title",
+      [
+        "Share on Twitter",
+        "Поделиться в Твиттере",
+        "Поділитися у Twitter",
+        "Udostępnij na Twitterze"
+      ],
+      "Абагуліць у X"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "aria-label",
+      [
+        "Share on Twitter",
+        "Поделиться в Твиттере",
+        "Поділитися у Twitter",
+        "Udostępnij na Twitterze"
+      ],
+      "Абагуліць у X"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Feature it on your Steam Profile",
+        "Добавить в профиль Steam",
+        "Показати у профілі Steam",
+        "Wyróżnij na swoim profilu Steam"
+      ],
+      "Дадаць у профіль Steam"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Share on social media or web",
+        "Поделиться в социальных сетях или в интернете",
+        "Поділитися в соцмережах або онлайн",
+        "Udostępnij w mediach społecznościowych lub w sieci"
+      ],
+      "Абагуліць у сацыяльных сетках або ў інтэрнэце"
+    ],
+    [
+      ".nbjVLh9MBsI- *",
+      "text",
+      [
+        "Your Share URL:",
+        "Ссылка на ваши итоги:",
+        "Посилання на підсумок року:",
+        "Twój adres do udostępnienia:"
+      ],
+      "Спасылка на вашы вынікі:"
+    ]
+  ],
+  "season-ui": [
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "STORE",
+        "МАГАЗИН",
+        "КРАМНИЦЯ",
+        "SKLEP"
+      ],
+      "КРАМА"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Home",
+        "Главная",
+        "Домівка",
+        "Strona główna"
+      ],
+      "Галоўная"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Discovery Queue",
+        "Рекомендации",
+        "Черга знахідок",
+        "Kolejka odkryć"
+      ],
+      "Рэкамендацыі"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Wishlist",
+        "Список желаемого",
+        "Бажане",
+        "Lista życzeń"
+      ],
+      "Спіс жаданага"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Points Shop",
+        "Предметы за очки",
+        "Крамниця жетонів",
+        "Sklep punktów"
+      ],
+      "Крама за балы"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "News",
+        "Новости",
+        "Новини",
+        "Aktualności"
+      ],
+      "Навіны"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Charts",
+        "Списки",
+        "Notowania"
+      ],
+      "Чарты"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "COMMUNITY",
+        "СООБЩЕСТВО",
+        "СПІЛЬНОТА",
+        "SPOŁECZNOŚĆ"
+      ],
+      "СУПОЛЬНАСЦЬ"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Home",
+        "Главная",
+        "Головна",
+        "Strona główna"
+      ],
+      "Галоўная"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Discussions",
+        "Обсуждения",
+        "Обговорення",
+        "Dyskusje"
+      ],
+      "Абмеркаванні"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Workshop",
+        "Мастерская",
+        "Майстерня",
+        "Warsztat"
+      ],
+      "Майстэрня"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Market",
+        "Торговая площадка",
+        "Ринок",
+        "Rynek"
+      ],
+      "Гандлёвая пляцоўка"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Broadcasts",
+        "Трансляции",
+        "Трансляції",
+        "Transmisje"
+      ],
+      "Трансляцыі"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "About",
+        "Информация",
+        "Інформація",
+        "Informacje"
+      ],
+      "Звесткі"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "SUPPORT",
+        "ПОДДЕРЖКА",
+        "ПІДТРИМКА",
+        "POMOC TECHNICZNA"
+      ],
+      "ПАДТРЫМКА"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "Install Steam",
+        "Установить Steam",
+        "Інсталювати Steam",
+        "Zainstaluj Steam"
+      ],
+      "Усталяваць Steam"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "sign in",
+        "вход",
+        "увійти",
+        "zaloguj się"
+      ],
+      "увайсці"
+    ],
+    [
+      "a.SxMdVrGe9aY-, a.En-WtuWIGUc-, button.YIU8yTvS858-, header._7urhuKLYiUk- a",
+      "text",
+      [
+        "language",
+        "язык",
+        "język"
+      ],
+      "мова"
+    ],
+    [
+      ".responsive_page_menu_ctn.mainmenu",
+      "aria-label",
+      [
+        "Mobile Menu",
+        "Мобильное меню",
+        "Мобільне меню",
+        "Menu na urządzenia mobilne"
+      ],
+      "Мабільнае меню"
+    ],
+    [
+      "#logo_holder a, a.iEaHFy2Quxg-",
+      "aria-label",
+      [
+        "Link to the Steam Homepage",
+        "Ссылка на главную страницу Steam",
+        "Посилання на головну сторінку Steam",
+        "Link do strony głównej Steam"
+      ],
+      "Спасылка на галоўную старонку Steam"
+    ],
+    [
+      ".supernav_container",
+      "aria-label",
+      [
+        "Global Menu",
+        "Глобальное меню",
+        "Глобальне меню",
+        "Menu globalne"
+      ],
+      "Галоўнае меню"
+    ],
+    [
+      "#global_action_menu",
+      "aria-label",
+      [
+        "Account Menu",
+        "Меню аккаунта",
+        "Меню акаунта",
+        "Menu konta"
+      ],
+      "Меню акаўнта"
+    ],
+    [
+      ".carousel_items.hero_row",
+      "aria-label",
+      [
+        "FEATURED DEALS",
+        "ИЗБРАННЫЕ ПРЕДЛОЖЕНИЯ",
+        "ВИБРАНІ ЗНИЖКИ",
+        "WYRÓŻNIONE OFERTY"
+      ],
+      "ВЫБРАНЫЯ ПРАПАНОВЫ"
+    ],
+    [
+      "#logo_holder img, a.iEaHFy2Quxg- img",
+      "alt",
+      [
+        "Link to the Steam Homepage",
+        "Ссылка на главную страницу Steam",
+        "Посилання на головну сторінку Steam",
+        "Link do strony głównej Steam"
+      ],
+      "Спасылка на галоўную старонку Steam"
+    ],
+    [
+      ".mainmenu_valve_links a, a.khl85WpotP8-, #footer a",
+      "text",
+      [
+        "Cookies",
+        "Файли cookie"
+      ],
+      "Файлы cookie"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "简体中文 (Simplified Chinese)",
+        "简体中文 (упрощённый китайский)",
+        "简体中文 (спрощена китайська)",
+        "简体中文 (chiński uproszczony)",
+        "简体中文 (упрощенный китайский)"
+      ],
+      "简体中文 (кітайская спрошчаная)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "繁體中文 (Traditional Chinese)",
+        "繁體中文 (традиционный китайский)",
+        "繁體中文 (традиційна китайська)",
+        "繁體中文 (chiński tradycyjny)"
+      ],
+      "繁體中文 (кітайская традыцыйная)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "日本語 (Japanese)",
+        "日本語 (японский)",
+        "日本語 (японська)",
+        "日本語 (japoński)"
+      ],
+      "日本語 (японская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "한국어 (Korean)",
+        "한국어 (корейский)",
+        "한국어 (корейська)",
+        "한국어 (koreański)"
+      ],
+      "한국어 (карэйская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "ไทย (Thai)",
+        "ไทย (тайский)",
+        "ไทย (тайська)",
+        "ไทย (tajski)"
+      ],
+      "ไทย (тайская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Bahasa Indonesia (Indonesian)",
+        "Bahasa Indonesia (индонезийский)",
+        "Bahasa Indonesia (індонезійська)",
+        "Bahasa Indonesia (indonezyjski)"
+      ],
+      "Bahasa Indonesia (інданезійская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Bahasa Melayu (Malay)",
+        "Bahasa Melayu (малайский)",
+        "Bahasa Melayu (малайська)",
+        "Bahasa Melayu (malajski)"
+      ],
+      "Bahasa Melayu (малайская)"
+    ],
+    [
+      "span.language_beta, span._7ngrCnz6jgA-",
+      "text",
+      [
+        "BETA",
+        "БЕТА"
+      ],
+      "БЭТА"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Български (Bulgarian)",
+        "Български (болгарский)",
+        "Български (болгарська)",
+        "Български (bułgarski)",
+        "български (bułgarski)"
+      ],
+      "Български (балгарская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Čeština (Czech)",
+        "Čeština (чешский)",
+        "Čeština (чеська)",
+        "Čeština (czeski)"
+      ],
+      "Čeština (чэшская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Dansk (Danish)",
+        "Dansk (датский)",
+        "Dansk (данська)",
+        "Dansk (duński)"
+      ],
+      "Dansk (дацкая)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Deutsch (German)",
+        "Deutsch (немецкий)",
+        "Deutsch (німецька)",
+        "Deutsch (niemiecki)"
+      ],
+      "Deutsch (нямецкая)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "English",
+        "English (английский)",
+        "English (англійська)",
+        "English (angielski)"
+      ],
+      "English (англійская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Español - España (Spanish - Spain)",
+        "Español - España (испанский — Испания)",
+        "Español - España (іспанська — Іспанія)",
+        "Español – España (hiszpański)"
+      ],
+      "Español - España (іспанская — Іспанія)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Español - Latinoamérica (Spanish - Latin America)",
+        "Español - Latinoamérica (испанский — Латинская Америка)",
+        "Español - Latinoamérica (іспанська — Латинська Америка)",
+        "Español – Latinoamérica (hiszpański latynoamerykański)"
+      ],
+      "Español - Latinoamérica (іспанская — Лацінская Амерыка)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Ελληνικά (Greek)",
+        "Ελληνικά (греческий)",
+        "Ελληνικά (грецька)",
+        "Ελληνικά (grecki)"
+      ],
+      "Ελληνικά (грэчаская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Français (French)",
+        "Français (французский)",
+        "Français (французька)",
+        "Français (francuski)"
+      ],
+      "Français (французская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Italiano (Italian)",
+        "Italiano (итальянский)",
+        "Italiano (італійська)",
+        "Italiano (włoski)"
+      ],
+      "Italiano (італьянская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Magyar (Hungarian)",
+        "Magyar (венгерский)",
+        "Magyar (угорська)",
+        "Magyar (węgierski)"
+      ],
+      "Magyar (венгерская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Nederlands (Dutch)",
+        "Nederlands (нидерландский)",
+        "Nederlands (нідерландська)",
+        "Nederlands (niderlandzki)"
+      ],
+      "Nederlands (нідэрландская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Norsk (Norwegian)",
+        "Norsk (норвежский)",
+        "Norsk (норвезька)",
+        "Norsk (norweski)"
+      ],
+      "Norsk (нарвежская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Polski (Polish)",
+        "Polski (польский)",
+        "Polski (польська)",
+        "Polski"
+      ],
+      "Polski (польская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Português - Portugal (Portuguese - Portugal)",
+        "Português - Portugal (португальский — Португалия)",
+        "Português - Portugal (португальська — Португалія)",
+        "Português – Portugal (portugalski)",
+        "Português (Portuguese - Portugal)",
+        "Português (португальский — Португалия)",
+        "Português (португальська — Португалія)",
+        "Português (portugalski)"
+      ],
+      "Português - Portugal (партугальская — Партугалія)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Português - Brasil (Portuguese - Brazil)",
+        "Português - Brasil (португальский — Бразилия)",
+        "Português - Brasil (португальська — Бразилія)",
+        "Português – Brasil (portugalski brazylijski)",
+        "Português-Brasil (португальский — Бразилия)"
+      ],
+      "Português - Brasil (партугальская — Бразілія)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Română (Romanian)",
+        "Română (румынский)",
+        "Română (румунська)",
+        "Română (rumuński)"
+      ],
+      "Română (румынская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Русский (Russian)",
+        "Русский",
+        "Русский (російська)",
+        "Русский (rosyjski)"
+      ],
+      "Русский (руская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Suomi (Finnish)",
+        "Suomi (финский)",
+        "Suomi (фінська)",
+        "Suomi (fiński)"
+      ],
+      "Suomi (фінская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Svenska (Swedish)",
+        "Svenska (шведский)",
+        "Svenska (шведська)",
+        "Svenska (szwedzki)"
+      ],
+      "Svenska (шведская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Türkçe (Turkish)",
+        "Türkçe (турецкий)",
+        "Türkçe (турецька)",
+        "Türkçe (turecki)"
+      ],
+      "Türkçe (турэцкая)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Tiếng Việt (Vietnamese)",
+        "Tiếng Việt (вьетнамский)",
+        "Tiếng Việt (в’єтнамська)",
+        "Tiếng Việt (wietnamski)"
+      ],
+      "Tiếng Việt (в’етнамская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item, a.SxMdVrGe9aY-.En-WtuWIGUc-",
+      "text",
+      [
+        "Українська (Ukrainian)",
+        "Українська (украинский)",
+        "Українська",
+        "Українська (ukraiński)"
+      ],
+      "Українська (украінская)"
+    ],
+    [
+      "#language_dropdown a.popup_menu_item",
+      "text",
+      [
+        "Report a translation problem",
+        "Сообщить о проблеме с переводом",
+        "Повідомити про проблему з перекладом",
+        "Zgłoś problem z tłumaczeniem"
+      ],
+      "Паведаміць пра праблему з перакладам"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Store Home",
+        "Главная страница магазина",
+        "Головна",
+        "Strona główna sklepu"
+      ],
+      "Галоўная старонка Крамы"
+    ],
+    [
+      "div._7mI7iawr61I-, div.MX-rRQsC3sw-",
+      "text",
+      [
+        "Top Destinations",
+        "Самые популярные разделы",
+        "Найпопулярніші розділи",
+        "Najpopularniejsze miejsca docelowe"
+      ],
+      "Папулярныя раздзелы"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "News & Updates",
+        "Новости и обновления",
+        "Новини та оновлення",
+        "Aktualności"
+      ],
+      "Навіны і абнаўленні"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Points Shop",
+        "Магазин предметов за очки",
+        "Крамниця жетонів",
+        "Sklep punktów"
+      ],
+      "Крама за балы"
+    ],
+    [
+      ".XjqMC1cYnuc-, .RVEYrzm4mGo-",
+      "text",
+      [
+        "Recommendations",
+        "Рекомендации",
+        "Рекомендації",
+        "Rekomendacje"
+      ],
+      "Рэкамендацыі"
+    ],
+    [
+      "div.qy5xFmO5xOU-, div.FY3FS-llgYw-",
+      "text",
+      [
+        "Free",
+        "Бесплатный продукт",
+        "Вільний доступ",
+        "Darmowe"
+      ],
+      "Бясплатна"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Visual Novels",
+        "Визуальные новеллы",
+        "Візуальні новели",
+        "Powieści wizualne"
+      ],
+      "Візуальныя навелы"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Story-Rich",
+        "Глубокий сюжет",
+        "Глибокий сюжет",
+        "Bogata fabuła"
+      ],
+      "Гульні з насычаным сюжэтам"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Action Role-Playing",
+        "Ролевые экшены",
+        "Рольові бойовики",
+        "RPG akcji"
+      ],
+      "Ролевыя экшаны"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Japanese Role-Playing",
+        "Японские ролевые",
+        "Японські рольові",
+        "JRPG"
+      ],
+      "Японскія ролевыя гульні"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Rogue-Likes & Rogue-Lites",
+        "Рогалики и упрощённые рогалики",
+        "Звичайні й легкі мандрівні ігри",
+        "Rogue-like i rogue-lite"
+      ],
+      "Roguelike і roguelite"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Sports Sims & Sports Managers",
+        "Спортивные симуляторы и менеджеры",
+        "Спортивні симулятори й менеджери",
+        "Symulatory sportowe i menedżery sportowe"
+      ],
+      "Спартыўныя сімулятары і менеджары"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Local Multiplayer & Party",
+        "Локальные мультиплееры и игры для вечеринок",
+        "Локальні групові",
+        "Lokalne wieloosobowe i zespołowe"
+      ],
+      "Лакальны мультыплэер і гульні для кампаніі"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Soundtracks",
+        "Саундтреки",
+        "Cаундтреки",
+        "Ścieżki dźwiękowe"
+      ],
+      "Саўндтрэкі"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "SteamOS + Linux",
+        "SteamOS и Linux"
+      ],
+      "SteamOS і Linux"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-, .PSIUSUPanIQ-, .SP5O0fmwX5g-",
+      "text",
+      [
+        "Steam Replay",
+        "Итоги Steam",
+        "Підсумок року в Steam",
+        "Podsumowanie roku na Steam"
+      ],
+      "Вынікі года ў Steam"
+    ],
+    [
+      "a.VqZq0261-H0-",
+      "text",
+      [
+        "Support",
+        "Поддержка",
+        "Підтримка",
+        "Wsparcie"
+      ],
+      "Падтрымка"
+    ],
+    [
+      "button.LVqCHgnXxYs-",
+      "aria-label",
+      [
+        "Navigation",
+        "Управление",
+        "Навігація",
+        "Nawigacja"
+      ],
+      "Навігацыя"
+    ],
+    [
+      "a.hwk3XNCq9Fo-, a.PcE8-n5Eb6Y-",
+      "text",
+      [
+        "Hack & Slash",
+        "Слэшеры",
+        "Рубанина",
+        "Hack and slash"
+      ],
+      "Слэшары"
+    ]
+  ],
+  "replay-ids": [
+    [
+      "YIR_ShareModal_Format_1080x1080",
+      "token",
+      [
+        "Square",
+        "Квадрат",
+        "Квадратний",
+        "Kwadratowy",
+        "Квадратный",
+        "1080x1080",
+        "Квадратний формат"
+      ],
+      "Квадратны"
+    ],
+    [
+      "YIR_ShareModal_Format_1200x628",
+      "token",
+      [
+        "Wide",
+        "Растянуть по ширине",
+        "Широкий",
+        "Szeroki",
+        "1200x628",
+        "Горизонтальный",
+        "Горизонтальний",
+        "Poziomy"
+      ],
+      "Гарызантальны"
+    ],
+    [
+      "YIR_ShareModal_Format_1080x1920",
+      "token",
+      [
+        "Tall",
+        "Растянуть по высоте",
+        "Високий",
+        "Pionowy",
+        "Высокий",
+        "Wysoki",
+        "1080x1920",
+        "Вертикальный",
+        "Вертикальний",
+        "Portrait"
+      ],
+      "Вертыкальны"
+    ],
+    [
+      "YIR_ShareModal_PrevFormat",
+      "token",
+      [
+        "Previous format",
+        "Предыдущий формат",
+        "Попередній формат",
+        "Poprzedni format"
+      ],
+      "Папярэдні фармат"
+    ],
+    [
+      "YIR_ShareModal_NextFormat",
+      "token",
+      [
+        "Next format",
+        "Следующий формат",
+        "Наступний формат",
+        "Następny format"
+      ],
+      "Наступны фармат"
+    ],
+    [
+      "YIR_ByTheNum_WorkshopSubscriptions",
+      "token",
+      [
+        "Workshop Item Subscriptions",
+        "Подписки на работы в мастерской",
+        "Підписки в майстерні",
+        "Subskrypcje przedmiotów z warsztatu"
+      ],
+      "Падпіскі на працы ў Майстэрні"
+    ],
+    [
+      "YIR_CompletedSets_CompletedOn",
+      "token",
+      [
+        "Completed %1$s",
+        "Завершён %1$s",
+        "Завершено: %1$s",
+        "Ukończono %1$s"
+      ],
+      "Завершана %1$s"
+    ],
+    [
+      "YIR_Error_PreviewNotPermitted",
+      "token",
+      [
+        "Steam Replay for %1$s is not ready yet. Your account does not have sufficient permissions to preview it.",
+        "Итоги Steam %1$s года ещё не готовы. У вашего аккаунта нет разрешений, необходимых для предпросмотра.",
+        "Підсумок %1$s року в Steam ще не готовий. Ваш акаунт не має достатньо дозволів для попереднього перегляду.",
+        "Podsumowanie Steam %1$s roku nie jest jeszcze gotowe. Twoje konto nie ma wystarczających uprawnień, aby wyświetlić jego podgląd."
+      ],
+      "Вынікі Steam за %1$s год яшчэ не гатовыя. У вашага акаўнта няма правоў на папярэдні прагляд."
+    ],
+    [
+      "YIR_Longest_Streak_Games_Singular_Name_second",
+      "token",
+      [
+        "During this time, you were all in playing %1$s",
+        "В это время вы были полностью погружены в игру %1$s",
+        "Протягом цього часу ви були повністю поглинені %1$s",
+        "W tym czasie całkowicie pochłonęła cię gra %1$s."
+      ],
+      "Увесь гэты час вы гулялі толькі ў %1$s"
+    ],
+    [
+      "YIR_Longest_Streak_Games_Singular_Name_third",
+      "token",
+      [
+        "During this time, %1$s was all in playing %2$s",
+        "В это время %1$s был(а) полностью погружен(а) в игру %2$s",
+        "Протягом цього часу користувач %1$s був повністю поглинений %2$s",
+        "W tym czasie gra %2$s całkowicie pochłonęła użytkownika %1$s."
+      ],
+      "Увесь гэты час %1$s гуляе толькі ў %2$s"
+    ],
+    [
+      "YIR_Platform_controller",
+      "token",
+      [
+        "Controller",
+        "Контроллер",
+        "Контролер",
+        "Kontroler",
+        "z użyciem kontrolera"
+      ],
+      "Кантролер"
+    ],
+    [
+      "YIR_Platform_controller_forsubtitle",
+      "token",
+      [
+        "Controller",
+        "С контроллером",
+        "з контролером",
+        "z użyciem kontrolera"
+      ],
+      "З кантролерам"
+    ],
+    [
+      "YIR_Platform_deck",
+      "token",
+      [
+        "na Steam Decku"
+      ],
+      "Steam Deck"
+    ],
+    [
+      "YIR_Platform_deck_forsubtitle",
+      "token",
+      [
+        "Steam Deck",
+        "на Steam Deck",
+        "na Steam Decku"
+      ],
+      "На Steam Deck"
+    ],
+    [
+      "YIR_Platform_games",
+      "token",
+      [
+        "Number of Games Played",
+        "Число запущенных игр",
+        "Кількість зіграних ігор",
+        "Liczba rozegranych gier"
+      ],
+      "Колькасць запушчаных гульняў"
+    ],
+    [
+      "YIR_Platform_gamesplays_tooltip",
+      "token",
+      [
+        "%1$s Game Played on %2$s",
+        "Игр, запущенных на %2$s: %1$s",
+        "Ігри, зіграні на %2$s: %1$s",
+        "Gry rozegrane %2$s – %1$s.",
+        "%2$s: %1$s"
+      ],
+      "%2$s — гульняў: %1$s"
+    ],
+    [
+      "YIR_Platform_gamesplays_tooltip_Plural",
+      "token",
+      [
+        "%1$s Games Played on %2$s",
+        "Игр, запущенных на %2$s: %1$s",
+        "Ігри, зіграні на %2$s: %1$s",
+        "Gry rozegrane %2$s – %1$s.",
+        "%2$s: %1$s"
+      ],
+      "%2$s — гульняў: %1$s"
+    ],
+    [
+      "YIR_Platform_linux",
+      "token",
+      [
+        "na systemie Linux"
+      ],
+      "Linux"
+    ],
+    [
+      "YIR_Platform_macos",
+      "token",
+      [
+        "na systemie macOS"
+      ],
+      "macOS"
+    ],
+    [
+      "YIR_Platform_playtime",
+      "token",
+      [
+        "Playtime",
+        "Время в игре",
+        "Ігровий час",
+        "Czasu rozgrywki",
+        "Игровое время",
+        "Час у грі",
+        "Czas gry"
+      ],
+      "Час у гульні"
+    ],
+    [
+      "YIR_Platform_vr",
+      "token",
+      [
+        "Virtual Reality",
+        "Виртуальная реальность",
+        "ВР",
+        "Rzeczywistość wirtualna",
+        "Віртуальна реальність",
+        "w trybie VR"
+      ],
+      "Віртуальная рэальнасць"
+    ],
+    [
+      "YIR_Platform_vr_forsubtitle",
+      "token",
+      [
+        "Virtual Reality",
+        "В виртуальной реальности",
+        "у віртуальній реальності",
+        "w trybie VR"
+      ],
+      "У віртуальнай рэальнасці"
+    ],
+    [
+      "YIR_Platform_windows",
+      "token",
+      [
+        "na systemie Windows"
+      ],
+      "Windows"
+    ],
+    [
+      "YIR_TopGames_steam_machine_mostly_second",
+      "token",
+      [
+        "Most of your playtime was on a Steam Machine!",
+        "Бо́льшую часть времени вы играли на Steam Machine!",
+        "Більшість часу ви грали на Steam Machine!",
+        "Większość twojej rozgrywki miała miejsce na Steam Machine!"
+      ],
+      "Большую частку часу вы гулялі на Steam Machine!"
+    ],
+    [
+      "YIR_TopGames_steam_machine_mostly_third",
+      "token",
+      [
+        "Most of %1$s's playtime was on a Steam Machine!",
+        "Бо́льшую часть времени %1$s играл(а) на Steam Machine!",
+        "Більшість часу користувач %1$s грав на Steam Machine!",
+        "Większość rozgrywki użytkownika %1$s miała miejsce na Steam Machine!"
+      ],
+      "У %1$s найбольш гульнявога часу прыпадае на Steam Machine!"
+    ],
+    [
+      "YIR_TopGames_steam_machine_new_second",
+      "token",
+      [
+        "You played on a Steam Machine!",
+        "Вы играли на Steam Machine!",
+        "Ви грали на Steam Machine!",
+        "Było grane na Steam Machine!"
+      ],
+      "Вы гулялі на Steam Machine!"
+    ],
+    [
+      "YIR_TopGames_steam_machine_new_third",
+      "token",
+      [
+        "%1$s played on a Steam Machine!",
+        "%1$s играл(а) на Steam Machine!",
+        "Користувач %1$s грав на Steam Machine!",
+        "Użytkownik %1$s grał na Steam Machine!"
+      ],
+      "У %1$s былі сеансы гульні на Steam Machine!"
+    ],
+    [
+      "YIR_YourSummary_Achievement_Sets_Completed",
+      "token",
+      [
+        "Completed Sets",
+        "Завершённые наборы",
+        "Завершені набори",
+        "Ukończone zestawy"
+      ],
+      "Завершаныя наборы"
+    ],
+    [
+      "YearInReview_SocialTemplate_Achievements",
+      "token",
+      [
+        "Achievement",
+        "Достижение",
+        "Досягнення",
+        "Osiągnięcia",
+        "Osiągnięcie"
+      ],
+      "Дасягненне"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_Achievements",
+      "token",
+      [
+        "Achievement",
+        "Достижение",
+        "Досягнення",
+        "Osiągnięcia"
+      ],
+      "Дасягненне"
+    ],
+    [
+      "YearInReview_SocialTemplate_Achievements_Plural",
+      "token",
+      [
+        "Achievements",
+        "Достижения",
+        "Досягнень",
+        "Osiągnięcia",
+        "Досягнення"
+      ],
+      "Дасягненні"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_Achievements_Plural",
+      "token",
+      [
+        "Achievements",
+        "Достижения",
+        "Досягнення",
+        "Osiągnięcia"
+      ],
+      "Дасягненні"
+    ],
+    [
+      "YearInReview_SocialTemplate_CompletedSets",
+      "token",
+      [
+        "Completed Set",
+        "Завершённый набор",
+        "Завершений набір",
+        "Ukończony zestaw"
+      ],
+      "Завершаны набор"
+    ],
+    [
+      "YearInReview_SocialTemplate_CompletedSets_Plural",
+      "token",
+      [
+        "Completed Sets",
+        "Завершённые наборы",
+        "Завершені набори",
+        "Ukończone zestawy"
+      ],
+      "Завершаныя наборы"
+    ],
+    [
+      "YearInReview_SocialTemplate_Error",
+      "token",
+      [
+        "Failed to load Steam Replay, please try again shortly.",
+        "Не удалось загрузить итоги Steam. Повторите попытку позже.",
+        "Не вдалося завантажити підсумок року. Будь ласка, спробуйте знову пізніше.",
+        "Nie udało się wczytać podsumowania roku na Steam. Spróbuj ponownie za chwilę."
+      ],
+      "Не ўдалося загрузіць вынікі Steam. Паўтарыце спробу крыху пазней."
+    ],
+    [
+      "YearInReview_SocialTemplate_Error_BadInput",
+      "token",
+      [
+        "Failed to find Steam Replay for current user or year",
+        "Не удалось найти итоги Steam для текущего пользователя или года",
+        "Не вдалося знайти підсумок року для поточного користувача або за вибраний рік",
+        "Nie udało się znaleźć podsumowania dla bieżącego użytkownika lub roku."
+      ],
+      "Не ўдалося знайсці вынікі Steam для гэтага карыстальніка або года"
+    ],
+    [
+      "YearInReview_SocialTemplate_GamesPlayed",
+      "token",
+      [
+        "Game Played",
+        "Запущенная игра",
+        "Зіграна гра",
+        "Rozegrane gry",
+        "Rozegrana gra"
+      ],
+      "Запушчаная гульня"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_GamesPlayed",
+      "token",
+      [
+        "Game Played",
+        "Запущенная игра",
+        "Зіграні ігри",
+        "Rozegrane gry"
+      ],
+      "Запушчаная гульня"
+    ],
+    [
+      "YearInReview_SocialTemplate_GamesPlayedTopPercent",
+      "token",
+      [
+        "(Top %1$s% of players)",
+        "(топ-%1$s% игроков)",
+        "(найкращі %1$s% гравців)",
+        "(w %1$s% czołowych graczy)"
+      ],
+      "(сярод %1$s% найлепшых гульцоў)"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_GamesPlayedTopPercent",
+      "token",
+      [
+        "(Top %1$s% of players)",
+        "(топ-%1$s% игроков)",
+        "(найкращі %1$s% гравців)",
+        "(w %1$s% czołowych graczy)"
+      ],
+      "(сярод %1$s% найлепшых гульцоў)"
+    ],
+    [
+      "YearInReview_SocialTemplate_GamesPlayed_Plural",
+      "token",
+      [
+        "Games Played",
+        "Запущенные игры",
+        "Зіграні ігри",
+        "Rozegrane gry"
+      ],
+      "Запушчаныя гульні"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_GamesPlayed_Plural",
+      "token",
+      [
+        "Games Played",
+        "Запущенные игры",
+        "Зіграні ігри",
+        "Rozegrane gry"
+      ],
+      "Запушчаныя гульні"
+    ],
+    [
+      "YearInReview_SocialTemplate_MostPlayedGames",
+      "token",
+      [
+        "Most Played Games:",
+        "Любимые игры",
+        "Ігри, в які грали найбільше:",
+        "Najczęściej rozgrywane gry:",
+        "Найбільше зіграно:"
+      ],
+      "Самыя папулярныя гульні:"
+    ],
+    [
+      "YearInReview_SocialTemplate_MostPlayedGamesPercent",
+      "token",
+      [
+        "BY % OF PLAYTIME",
+        "НА ОСНОВЕ % ОТ ОБЩЕГО ИГРОВОГО ВРЕМЕНИ",
+        "ЗА % ІГРОВОГО ЧАСУ",
+        "WEDŁUG PROCENTA CZASU ROZGRYWKI"
+      ],
+      "ПА ДОЛІ ГУЛЬНЯВОГА ЧАСУ"
+    ],
+    [
+      "YearInReview_SocialTemplate_NewGames",
+      "token",
+      [
+        "New Game",
+        "Новая игра",
+        "Нова гра",
+        "Nowe gry",
+        "Nowa gra"
+      ],
+      "Новая гульня"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_NewGames",
+      "token",
+      [
+        "New Game",
+        "Новая игра",
+        "Нові ігри",
+        "Nowe gry"
+      ],
+      "Новая гульня"
+    ],
+    [
+      "YearInReview_SocialTemplate_NewGames_Plural",
+      "token",
+      [
+        "New Games",
+        "Новые игры",
+        "Нові ігри",
+        "Nowe gry"
+      ],
+      "Новыя гульні"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_NewGames_Plural",
+      "token",
+      [
+        "New Games",
+        "Новые игры",
+        "Нові ігри",
+        "Nowe gry"
+      ],
+      "Новыя гульні"
+    ],
+    [
+      "YearInReview_SocialTemplate_PossessiveUserName",
+      "token",
+      [
+        "%1$s's",
+        "%1$s:",
+        "UŻYTKOWNIKA %1$s"
+      ],
+      "%1$s"
+    ],
+    [
+      "YearInReview_SocialTemplate_Sessions",
+      "token",
+      [
+        "Session",
+        "Сессия",
+        "Sesje",
+        "Sesja"
+      ],
+      "Сеанс"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_Sessions",
+      "token",
+      [
+        "Session",
+        "Сессия",
+        "Сеанси",
+        "Sesje"
+      ],
+      "Сеанс"
+    ],
+    [
+      "YearInReview_SocialTemplate_Sessions_Plural",
+      "token",
+      [
+        "Sessions",
+        "Сессии",
+        "Сеанси",
+        "Sesje"
+      ],
+      "Сеансы"
+    ],
+    [
+      "YearInReview_SocialTemplate_Showcase_Sessions_Plural",
+      "token",
+      [
+        "Sessions",
+        "Сессии",
+        "Сеанси",
+        "Sesje"
+      ],
+      "Сеансы"
+    ],
+    [
+      "YearInReview_SocialTemplate_SteamRewindHeader",
+      "token",
+      [
+        "%1$s STEAM REPLAY %2$s",
+        "%1$s ИТОГИ STEAM %2$s ГОДА",
+        "%1$s ПІДСУМОК %2$s РОКУ В STEAM",
+        "PODSUMOWANIE %2$s ROKU NA STEAM %1$s"
+      ],
+      "%1$s — ВЫНІКІ STEAM %2$s"
+    ],
+    [
+      "YIR_FirstTime_Played",
+      "token",
+      [
+        "Pierwsza rozgrywka w %1$s"
+      ],
+      "Упершыню запушчана ў %1$s г."
+    ],
+    [
+      "YIR_TopGames_deck_mostly_second",
+      "token",
+      [
+        "Бо́льшую часть времени вы играли на Steam Deck!"
+      ],
+      "Большую частку часу вы гулялі на Steam Deck!"
+    ],
+    [
+      "YIR_TopGames_deck_mostly_third",
+      "token",
+      [
+        "Бо́льшую часть времени %1$s играл(а) на Steam Deck!"
+      ],
+      "Большую частку часу %1$s гуляў(-ла) на Steam Deck!"
+    ],
+    [
+      "YIR_CompletedSets_Title_second",
+      "token",
+      [
+        "Вы завершили наборы достижений: %1$s",
+        "Ви завершили набори досягнень: %1$s",
+        "Ukończone zestawy osiągnięć: %1$s"
+      ],
+      "Поўных набораў дасягненняў — %1$s"
+    ],
+    [
+      "YIR_CompletedSets_Title_third",
+      "token",
+      [
+        "%1$s завершил(а) наборы достижений: %2$s",
+        "%1$s завершує набори досягнень: %2$s",
+        "Zestawy osiągnięć ukończone przez użytkownika %1$s: %2$s"
+      ],
+      "Поўных набораў дасягненняў у %1$s — %2$s"
+    ],
+    [
+      "YIR_CompletedSets_Title_Singular_second",
+      "token",
+      [
+        "Вы завершили набор достижений",
+        "Ви завершили набір досягнень",
+        "Ukończone zestawy osiągnięć: 1"
+      ],
+      "Вы сабралі поўны набор дасягненняў"
+    ],
+    [
+      "YIR_CompletedSets_Title_Singular_third",
+      "token",
+      [
+        "%1$s завершил(а) набор достижений",
+        "%1$s завершує набір досягнень",
+        "Zestawy osiągnięć ukończone przez użytkownika %1$s: 1"
+      ],
+      "Поўны набор дасягненняў у %1$s"
+    ],
+    [
+      "YIR_TopGames_CompletedSets",
+      "token",
+      [
+        "Завершённые наборы достижений",
+        "Завершені набори досягнень",
+        "Ukończone zestawy osiągnięć"
+      ],
+      "Завершаныя наборы дасягненняў"
+    ],
+    [
+      "YIR_TopGames_SetsCompleted",
+      "token",
+      [
+        "Наборы, завершённые в этом году",
+        "Завершений цього року набір",
+        "zestaw w tym roku"
+      ],
+      "Набор завершаны сёлета"
+    ],
+    [
+      "YIR_TopGames_SetsCompleted_Plural",
+      "token",
+      [
+        "Наборы, завершённые в этом году",
+        "Завершені цього року набори",
+        "zestawy(-ów) w tym roku"
+      ],
+      "Наборы завершаны сёлета"
+    ],
+    [
+      "YearInReview_Share_Title",
+      "token",
+      [
+        "Check out my %1$s Steam Replay",
+        "Взгляните на мои итоги Steam %1$s года",
+        "Гляньте мій підсумок %1$s року в Steam",
+        "Zobacz moje podsumowanie Steam %1$s roku"
+      ],
+      "Зірніце на мае вынікі Steam за %1$s год"
+    ],
+    [
+      "YearInReview_Share_Private",
+      "token",
+      [
+        "This profile is not public",
+        "Это закрытый профиль",
+        "Цей профіль прихований",
+        "Ten profil nie jest publiczny"
+      ],
+      "Гэты профіль закрыты"
     ]
   ]
 }

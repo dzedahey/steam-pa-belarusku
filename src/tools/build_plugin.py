@@ -68,7 +68,7 @@ VERIFY_PS1 = os.path.join(DOCS_DIR, "verify_release.ps1")
 CRYPTO_REQ = "cryptography>=42"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)    # аднолькавая дата файлаў у архівах: той жа змест -> той жа архіў
 
-VERSION = "0.8.6"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+VERSION = "0.8.7"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
 UPDATE_ASSETS = ("latest.json", "latest.json.sig")
 PLUGIN_ID = "by.dzedahey.steam-be"          # не менять: по нему Millennium узнаёт плагин
 PLUGIN_NAME = "Steam па-беларуску by Dzed Ahey"
@@ -551,6 +551,7 @@ def generate(book, problems, warnings):
     # Банеры галоўнай Крамы ў plugin\webview\banners:
     #   <id>.jpg (1850×450) і <id>_mobile.jpg (500×350) — вялікі банер зверху (.../clusters/frontpage/<id>/page_bg_*.jpg);
     #   <id>.webm і <id>_mobile.webm — яго відэаварыянт (.../clusters/frontpage/<id>/webm_page_bg_*.webm), калі ёсць;
+    #   seasonalsale_<id>[_alt].webm і .webp, seasonalsale_<id>_mobile[_alt].webp — дзень і ноч.
     #   takeunder_<id>.jpg (1200×190) і takeunder_<id>_mobile.jpg (500×160) — паласа пад каруселлю (.../clusters/takeunder/<id>/...).
     import base64
     bdir = os.path.join(wv, "banners")
@@ -570,7 +571,27 @@ def generate(book, problems, warnings):
                 off.add(ln)
     blist = []
     if os.path.isdir(bdir):
+        seasonal_seen = set()
         for fn in sorted(os.listdir(bdir)):
+            seasonal = re.fullmatch(r"seasonalsale_([0-9a-f]+)(?:_mobile)?(?:_alt)?\.(?:webp|webm)", fn)
+            if seasonal:
+                bid = seasonal.group(1)
+                if bid in off or bid in seasonal_seen:
+                    continue
+                seasonal_seen.add(bid)
+                # Не выпускаем палову набору, нават калі не хапае асноўнага фону.
+                stem = os.path.join(bdir, "seasonalsale_" + bid)
+                assets = [(suffix, stem + suffix + ".webp", stem + "_mobile" + suffix + ".webp",
+                           stem + suffix + ".webm") for suffix in ("", "_alt")]
+                missing = [os.path.basename(p) for _, *files in assets for p in files if not os.path.isfile(p)]
+                if missing:
+                    problems.append("Няпоўны набор сезонных банераў: " + ", ".join(missing))
+                    continue
+                for suffix, desktop, mobile, video in assets:
+                    banners.append({"id": bid, "k": "seasonalsale" + suffix, "d": enc(desktop, "image/webp"),
+                                    "m": enc(mobile, "image/webp"), "v": enc(video, "video/webm")})
+                blist.append("сезонны (дзень і ноч) " + bid)
+                continue
             m = re.match(r"^(takeunder_)?([0-9a-f]+)\.jpg$", fn)
             if not m:
                 continue

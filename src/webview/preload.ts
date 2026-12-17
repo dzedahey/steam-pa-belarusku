@@ -28,15 +28,23 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const LOG = '[steam-be web]';   // асобна: гэты код выконваецца ўжо ў самой старонцы
 	const w = window as any;
 	if (w.__beWeb) return;
-	const S: any = (w.__beWeb = { v: '0.8.6', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
+	const S: any = (w.__beWeb = { v: '0.8.7', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
 	const TIME: any = (w.__beTime = Object.assign({}, TM || {}, { main: tMain }));
 	const HO = Object.prototype.hasOwnProperty;
 	const h = (s: string) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return (x % 2176782336).toString(36); };
 
 	// --- 1. Перахоп слоўнікаў ---
 	const CACHE: Record<string, string> = Object.create(null);
+	// Дадатковыя радкі Replay звяраем адначасова па ID і арыгінале.
+	// Кароткія подпісы («Wide», «Controller») не трапляюць у агульны слоўнік.
+	const replayIds: Record<string, [string[], string]> = Object.create(null);
+	if (location.hostname === 'store.steampowered.com' && location.pathname.startsWith('/replay/')) {
+		for (const [id, , forms, be] of scoped['replay-ids'] || []) replayIds[id] = [forms, be];
+	}
 	function look(k: string, v: string): string {
 		const kk = k.charCodeAt(0) === 35 ? k.slice(1) : k;
+		const extra = replayIds[kk];
+		if (extra && extra[0].includes(v)) { S.get++; return extra[1]; }
 		if (!HO.call(P, kk)) return v;
 		const ck = kk + '\u0001' + v;
 		const c = CACHE[ck];
@@ -55,7 +63,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		return r;
 	}
 	const OG = Map.prototype.get;
-	Map.prototype.get = function (this: Map<any, any>, k: any) {
+	if (!TM.domOnly) Map.prototype.get = function (this: Map<any, any>, k: any) {
 		const v = OG.call(this, k);
 		if (typeof v !== 'string' || typeof k !== 'string') return v;
 		try { return look(k, v); } catch (e) { return v; }
@@ -191,6 +199,20 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (month < 0) month = mon(label.replace(/\.$/u, ''));
 		return month < 0 ? null : month === 4 ? 'май' : BE_SHORT[month];
 	}
+	function replayRange(t: string): string | null {
+		// Дыяпазон у картцы серыі можа быць гатовым радком з сервера.
+		const pair = t.replace(/^(?:From|З|Od)\s+/iu, '').split(/\s+(?:to|—|до|do)\s+/iu);
+		if (pair.length !== 2) return null;
+		const days = pair.map((date) => {
+			const m = date.match(/^([^,\s]+),?\s+(\d{1,2})\s+([^\s]+)$/u);
+			if (!m) return null;
+			const day = wdTr(m[1]) ?? (WD_SH.includes(m[1]) ? m[1] : null);
+			const month = mon(m[3]);
+			const label = month >= 0 ? BE_SHORT[month] : BE_SHORT.includes(m[3]) ? m[3] : null;
+			return day && label ? day.toLowerCase() + ', ' + m[2] + ' ' + label : null;
+		});
+		return days.every(Boolean) ? days.join(' — ') : null;
+	}
 	function dateTr(v: string): string {
 		const t = v.trim();
 		const w0 = wdTr(t); if (w0) return v.replace(t, w0);
@@ -233,16 +255,20 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const replayPage = location.hostname === 'store.steampowered.com' && /^\/replay\/(?:my|\d+)(?:\/\d{4})?$/.test(path);
 	const scopes: string[] = [];
 	if (location.hostname === 'store.steampowered.com') {
-		if (col && replayPage) {
-			// Загалоўкі Replay патрабуюць тоўстай гарнітуры з беларускімі літарамі.
+		if (col && (replayPage || path === '' || /^\/steamawards(?:\/2026)?$/.test(path))) {
+			// Motiva Sans выбірае іншы шрыфт для кірыліцы. Не змяняем
+			// памеры, насычанасць, значкі, выявы і вобласці націскання.
 			const style = document.createElement('style');
+			style.id = 'steam-be-season-fonts';
+			const heavy = replayPage ? ':is(.JaQ-T-PjTIE-, .f5HUQVPUdec-)' : path === ''
+				? '.seasonal_sale .home_seasonal_banner :is(.home_seasonal_banner_eyebrow, .home_seasonal_banner_title, .home_seasonal_banner_button)'
+				: '#StoreTemplate :is(._04ddfpX21jg-, .HbIPGp6WNus-)';
+			const regular = replayPage ? '.nbjVLh9MBsI- [data-selected]' : path === ''
+				? '.seasonal_sale :is(.home_section_title, .home_section_subtitle, .home_title)'
+				: '#StoreTemplate :is(.yMTtqxdIyFc-, .CHImQyHvMqI-, .ZnwT7xv7y5w-, ._7EmD5ERShQY-, .py5WPGHorzU- > div, .MxGu-7fjHRM-, .fgP1V-Un4bE-, .ZXN6hW5Lex4-, .i5XsEuAlH74-)';
 			style.textContent = `
-				:is(.JaQ-T-PjTIE-, .f5HUQVPUdec-) {
-					font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif;
-				}
-				:is(.JaQ-T-PjTIE-, .f5HUQVPUdec-) > * {
-					font-family: "Motiva Sans", "Motiva Sans fallback", sans-serif;
-				}
+				${heavy} { font-family: "Arial Black", "Segoe UI Black", Arial, sans-serif !important; }
+				${regular} { font-family: "Segoe UI", Arial, sans-serif !important; }
 			`;
 			(document.head || document.documentElement).appendChild(style);
 		}
@@ -268,6 +294,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		else if (/^\/(?:curator|developer|publisher|franchise)\/[^/]+(?:\/(?:lists|list\/\d+|about|news))?$/.test(path)) scopes.push('creator');
 		if (/^\/dlc\/\d+(?:\/[^/]+)?(?:\/lists(?:\/list\/\d+)?)?$/.test(path)) scopes.push('dlc-catalog');
 		if (path === '/specials') scopes.push('specials');
+		if (path === '/steamawards' || path === '/steamawards/2026') scopes.push('awards-2026');
 		if (path === '/sale/alawarpublishersale2026') scopes.push('alawar-sale');
 		if (path === '/developer/goblinz_publishing') scopes.push('goblinz-creator');
 		if (/^\/account(?:\/|$)/.test(path)) scopes.push('account');
@@ -319,6 +346,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const accountColumns = [col, ...[1, 2, 3, 4].filter((c) => c !== col)];
 	if (scopes.includes('home') || scopes.includes('recs')) scopes.push('review-carousel');
 	if (replayPage) scopes.push('replay');
+	if (replayPage || scopes.includes('home') || scopes.includes('awards-2026')) scopes.push('season-ui');
 	const accountNavigationDict = scopes.includes('account') ? mkZD(D['Аккаунт'] || [], accountColumns) : null;
 	const accountLanguageDict = scopes.includes('account-language') ? mkZD(D['Языки'] || [], accountColumns) : undefined;
 	const ACCOUNT_PREFS_EXCLUDED = '#global_header, #footer, .store_header_ctn, #store_header, .responsive_store_nav, #responsive_page_menu, [data-featuretarget^="store-menu"], .app_tag, .tag_name, .tag_dynamic, [data-tagid], [data-tag-id], .match, .custom_word, .custom_word_list, .game_name, .app_name, a[href*="/app/"], a[href*="/bundle/"], a[href*="/sub/"]';
@@ -390,7 +418,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		return null;
 	}
 	// 2c'. Даты, якія старонка фармуе праз toLocaleDateString (новыя старонкі Супольнасці)
-	if (col) {
+	if (col && !TM.domOnly) {
 		const OLD = Date.prototype.toLocaleDateString;
 		Date.prototype.toLocaleDateString = function (this: Date, ...a: any[]) {
 			const r = OLD.apply(this, a as any);
@@ -467,7 +495,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// Выключэнне — толькі службовыя часткі ўнутры іх (INCL_COMM: дата, «Прадукт атрыманы бясплатна» і г.д.).
 	const USER = '.commentthread_comment_text, .commentthread_comment_author, .forum_op .content, .forum_op .topic, .forum_topic_name, .forum_topic_op, .searchresult_forum_link, .review_box .content, .apphub_CardTextContent, .profile_summary, .showcase_notes, .blotter_gamepurchase_text, .dynamiclink_name, .dynamiclink_description, .dynamiclink_authorname, .workshopItemTitle, .guide_showcase_title, .blotter_screenshot_title, .actual_persona_name, .persona_name:not(.persona_level), .market_listing_item_name, bdi';
 	// У новых картках тэкст назвы і апісання аддзелены ад ацэнкі і даты.
-	const STORE_ITEM_COPY = '.io6uTUtzW-A-, ._8UjVVV-S-j8-';
+	const STORE_ITEM_COPY = '.io6uTUtzW-A-, ._8UjVVV-S-j8-'
+		+ (scopes.includes('season-ui') ? ', .hero_name, .hero_click_overlay, .tab_item_title, .mxYjuHGbhZo-, .kNeH7jZB5vg-, .-sYwJqKAVvw-, ._2Fnu9bN4yfI-, .tXcYq-47OAo-' : '');
 	const userText = (el: Element) => !!el.closest(STORE_ITEM_COPY)
 		|| (supportHost && !!el.closest('a:is([href*="/HelpWithGame/?"],[href*="/HelpWithGame?"])[href*="appid="], .help_purchase_item, .help_request_message, .help_request_comment, [contenteditable]'))
 		|| (scopes.includes('friends') && !!el.closest('.recommendation_row .content, .recommendation_detail .quote, .recommendation_area .quote'))
@@ -482,7 +511,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const MINE = new WeakMap<Node, string>();
 	const MINEA = new WeakMap<Element, Record<string, string>>();
 	const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tooltip-text', 'data-tooltip-html'];
-	if (scopes.includes('remote-detail')) ATTRS.push('alt');
+	if (scopes.includes('remote-detail') || scopes.includes('season-ui')) ATTRS.push('alt');
 	const ATTR_SELECTOR = ATTRS.map((attr) => '[' + attr + ']').join(',');
 	const ACCOUNT_HEADING = 'h1, .pageheader, .account_page_title, .account_header_line, .account_header_line > :is(h2,div,span)';
 	const ACCOUNT_LANGUAGES = ':is(label[for^="secondary_language_"],label:has(input[id^="secondary_language_"])), :is(label[for^="secondary_language_"],label:has(input[id^="secondary_language_"])) span, #primary_language_trigger, #primary_language_trigger span, #primary_language_droplist a, #primary_language_droplist a span';
@@ -536,7 +565,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	// --- 3. Тэгі: па ID. Назвы тэгаў на мове старонкі бярэм у самога Steam (/tagdata/populartags).
 	const LANGN = ['', 'english', 'russian', 'ukrainian', 'polish'][col] || '';
 	let TN: Record<string, string> | null = null;
-	const TAGSEL = '.tag_browse_tag, a[href*="/tag/"], a[href*="/tags/"], .app_tag, .top_tag, .deep_dive_tag, .info_ctn .reason .tags span, .tab_preview .app_tag, #global_hover_content .app_tag';
+	const TAGSEL = '.tag_browse_tag, a[href*="/tag/"], a[href*="/tags/"], .app_tag, .top_tag, .deep_dive_tag, .info_ctn .reason .tags span, .tab_preview .app_tag, #global_hover_content .app_tag, .seasonal_sale .hero_tag';
 	function buildTN(list: { tagid: number; name: string }[]) {
 		const m: Record<string, string> = TN || Object.create(null);
 		for (const t of list) { const be = TB[String(t.tagid)]; if (be && t.name) m[t.name.trim().toLowerCase()] = be; }
@@ -775,10 +804,34 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		const tw = document.createTreeWalker(hl, NodeFilter.SHOW_TEXT);
 		let x: Node | null;
 		while ((x = tw.nextNode())) if ((x.nodeValue || '').trim()) nodes.push(x as Text);
-		if (nodes.length < 2 || nodes.every((n) => MINE.get(n) === n.nodeValue)) return false;
+		if (nodes.every((n) => MINE.get(n) === n.nodeValue)) return false;
 		if (userText(hl) || hl.querySelector(USER)) return false;
 		const full = (hl.textContent || '').replace(/\s+/g, ' ').trim();
-		if (full === full.toUpperCase()) return false;
+		if (full === full.toUpperCase()) {
+			if (!col || !hl.matches('#home_tags_section .home_title')) return false;
+			let label = scopedText(hl, full, 'split-heading');
+			// Падборкі змяняюцца. Спасылка «Яшчэ» вядзе на старонку
+			// меткі, нават калі назва ў загалоўку мае іншую форму.
+			if (!label) {
+				const block = hl.closest('.home_discounts_block');
+				const link = block?.querySelector<HTMLAnchorElement>('a[href*="/tags/"]');
+				const tag = link?.origin === location.origin && link.pathname.match(/^\/tags\/(?:en|ru|uk|pl)\/([^/]+)\/?$/);
+				if (!tag) return false;
+				try { label = tagName(decodeURIComponent(tag[1]))?.toUpperCase() ?? null; }
+				catch { return false; }
+			}
+			if (!label) return false;
+			const [first, second] = label.split('|');
+			if (second && nodes.length === 2) {
+				writeText(nodes[0], first + ' ');
+				writeText(nodes[1], second);
+			} else {
+				const bold = nodes.find((n) => n.parentElement?.tagName === 'B') || nodes[0];
+				nodes.forEach((n) => writeText(n, n === bold ? label!.replace('|', ' ') : ''));
+			}
+			return true;
+		}
+		if (nodes.length < 2) return false;
 		const be = trText(full, 'Главная', hl);
 		if (!be || be === full) return false;
 		// частка, якая вылучаная асобным элементам (назва меткі), і яе пераклад
@@ -878,6 +931,30 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		if (t.length < minLength || !/\p{L}/u.test(t)) return;
 		const p = n.parentElement;
 		if (!p || skipEl(p) || userText(p)) return;
+		if (replayPage && col && p.matches('.Vx5PCREvd54-')) {
+			const range = replayRange(t);
+			if (range) { if (range !== t) writeText(n, raw.replace(t, () => range)); return; }
+		}
+		if (replayPage && col && p.matches('.b1ZLfKTPdqk- > div') && p.firstElementChild?.tagName === 'B') {
+			// У падказцы графіка назва гульні і месяц стаяць у розным парадку.
+			// Не перакладаем назву гульні праз слоўнік інтэрфейсу.
+			const nodes = Array.from(p.childNodes).filter((c): c is Text => c.nodeType === Node.TEXT_NODE && !!c.textContent?.trim());
+			const first = nodes[0]?.data.trim() ?? '';
+			if (nodes.length >= 3 && /^(?:of total playtime in|игрового времени в|загального ігрового часу у|łącznego czasu rozgrywki w|гульнявога часу (?:за|ў))$/u.test(first)) {
+				const uk = first.startsWith('загального') || first === 'гульнявога часу за';
+				const pl = first.startsWith('łącznego') || (col === 4 && first === 'гульнявога часу ў' && nodes[2].data.trim() !== 'прыпала на');
+				const month = nodes[uk ? 1 : pl ? 2 : 3];
+				if (!month) return;
+				const name = month.data.trim();
+				// Польскі тэкст мае форму «w lipcu». Бяром назоўны склон з ID месяца.
+				const label = RV[h(name)] ?? name;
+				if (!first.startsWith('гульнявога')) writeText(nodes[0], uk ? ' гульнявога часу за ' : ' гульнявога часу ў ');
+				if (!pl && nodes[2].data.trim() !== 'прыпала на') writeText(nodes[2], ' прыпала на ');
+				if (pl && !name.startsWith('—')) writeText(month, '— ' + label);
+				else if (label !== name) writeText(month, label);
+			}
+			return;
+		}
 		if (replayPage && p.matches('svg .recharts-xAxis text, svg .recharts-xAxis tspan')) {
 			const month = replayMonthLabel(t);
 			if (month && month !== t) { writeText(n, raw.replace(t, () => month)); return; }
@@ -901,6 +978,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			}
 		}
 		if (fixPlaytestTitle(p, n, t)) return;
+		// React выводзіць назву Прэміі і год асобнымі тэкставымі вузламі.
+		if (scopes.includes('awards-2026') && p.matches('._04ddfpX21jg-') && fixBlock(p)) return;
 		if (scopes.includes('account') && p.matches(ACCOUNT_HEADING) && fixBlock(p)) return;
 		if (scopes.includes('account-language') && p.matches(ACCOUNT_LANGUAGES)) {
 			const language = langList(t, p, accountLanguageDict);
@@ -928,6 +1007,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			if (next !== raw) writeText(n, next);
 			return;
 		}
+		// У гэтых вузлах таксама сустракаюцца імёны профіляў.
+		if (replayPage && p.matches('.kkyHSOoHkBo-')) return;
 		if (TN && p.closest(TAGSEL) && !p.closest('.workshopTags')) {
 			const tb = trTag(raw);
 			if (tb && tb !== raw) { writeText(n, tb); return; }
@@ -1094,7 +1175,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		let scopedBe = protectedText ? null : scopedText(e, t, a);
 		if (!protectedText && scopedBe === null && a === 'aria-label') scopedBe = reviewScoreAria(e, t);
 		if (a === 'alt' && scopedBe === null) return;
-		const searchTip = scopes.includes('search') && e.matches('#search_result_container span.search_review_summary');
+		const searchTip = (scopes.includes('search') && e.matches('#search_result_container span.search_review_summary'))
+			|| (scopes.includes('home') && e.matches('.hero_stat'));
 		const languageTip = scopes.includes('recs') && e.matches('.trending_reviews_controls .language_options a.tooltip');
 		if (!protectedText && scopedBe === null && a === 'data-tooltip-html' && (searchTip || languageTip)) {
 			// У падказцы Steam радкі раздзяляюцца <br>. Перакладаем вядомыя
@@ -1199,8 +1281,8 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		}
 		refreshSupportRules();
 		fixNode(document.body);
-		if (supportHost || scopes.some((scope) => ['remote-detail', 'friends', 'dlc', 'account'].includes(scope))) fixNode(title);
-		if (supportHost && title) new MutationObserver(() => {
+		if (supportHost || scopes.some((scope) => ['remote-detail', 'friends', 'dlc', 'account', 'season-ui'].includes(scope))) fixNode(title);
+		if ((supportHost || scopes.includes('season-ui')) && title) new MutationObserver(() => {
 			refreshSupportRules();
 			fixNode(title);
 		}).observe(title, {childList: true, subtree: true, characterData: true});
@@ -1223,7 +1305,26 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		}).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: remote ? [...ATTRS, 'src', 'srcset'] : ATTRS });
 		try { document.documentElement.setAttribute('data-be-web', '1'); } catch (e) { /* */ }
 	};
-	if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+	if (scopes.includes('awards-2026') || replayPage) {
+		// Да гідратацыі React звярае тэкст з HTML сервера. У ізаляваным
+		// свеце SSR можа быць нябачны, таму чакаем загрузкі з абмежаваннем часу.
+		const whenReady = () => {
+			// Загрузка модуляў на павольным злучэнні можа працягвацца і пасля load.
+			const deadline = performance.now() + 60000;
+			const check = () => {
+				const ready = w.SSR ? w.SSR.hydrated : !TM.domOnly || document.readyState === 'complete';
+				// Пасля SSR.hydrated React яшчэ далучае асобныя блокі галасавання.
+				if (ready || performance.now() >= deadline) {
+					if (w.SSR || TM.domOnly) setTimeout(start, 1000);
+					else start();
+				}
+				else setTimeout(check, 100);
+			};
+			check();
+		};
+		if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', whenReady, { once: true });
+		else whenReady();
+	} else if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 
 	// Рэжым адладкі: ?bedebug=1 у адрасе ўключае (і запамінае для гэтага сайта), ?bedebug=0 выключае.
 	let dbg = !!w.__beDebug;
@@ -1291,6 +1392,12 @@ function injectMainWorld(src: string) {
 	(document.head || root).appendChild(sc);
 	sc.remove();
 	if (root.getAttribute('data-be-web-run')) w.__beWebInjected = true;
+	else if (location.hostname === 'store.steampowered.com' && /^\/(?:steamawards(?:\/2026)?|replay\/(?:my|\d+)(?:\/\d{4})?)\/?$/.test(location.pathname)) {
+		// На старонках Прэміі і Replay CSP можа забараніць убудаваны скрыпт. У такім разе
+		// апрацоўваем DOM у свеце плагіна, не змяняючы Map і Date.
+		mainWorld(PACK, DICT, TAGS, TAGNAMES, SCOPED as Record<string, [string, string, string[], string][]>, { ...TM, domOnly: true });
+		w.__beWebInjected = true;
+	}
 	else if (!w.__beWebWarned) { w.__beWebWarned = true; console.warn(LOG, 'код перакладу не запусціўся на старонцы (магчыма, яго заблакавала CSP або адбылася памылка); паспрабую яшчэ раз', location.href); }
 }
 
@@ -1302,7 +1409,8 @@ type Banner = { id: string; k: string; d: string; m: string; v?: string; vm?: st
 function imageBlob(data: string): string {
 	const end = data.indexOf(',');
 	const binary = atob(data.slice(end + 1));
-	const bytes = Uint8Array.from(binary, (ch) => ch.charCodeAt(0));
+	const bytes = new Uint8Array(binary.length);
+	for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
 	return URL.createObjectURL(new Blob([bytes], { type: data.slice(5, data.indexOf(';')) }));
 }
 
@@ -1374,6 +1482,77 @@ function swapRemotePlayBanners(banner: Banner) {
 	else document.addEventListener('DOMContentLoaded', start, { once: true });
 }
 
+// Пасля кліку Steam зноў задае src, poster і фоны. Сочым толькі за гэтымі
+// элементамі, пакідаючы выбар дня/ночы, cookie і прайграванне самому Steam.
+function seasonalBanners(list: Banner[], blobOf: (data: string) => string) {
+	const source = /\/clusters\/seasonalsales\/([a-f0-9]+)\/[a-f0-9]+\/(webm_)?page_bg_(mobile_)?(alt_)?(?:english|russian|ukrainian|polish)\.(?:webm|webp|jpe?g)(?:\?[^"')\s]*)?$/;
+	const replace = (url: string, el?: Element) => {
+		const match = source.exec(url);
+		if (!match) return;
+		const kind = match[4] ? 'seasonalsale_alt' : 'seasonalsale';
+		const b = list.find((item) => item.id === match[1] && item.k === kind);
+		if (b && match[2] && el?.closest('#takeover_videos')) {
+			// <source> можа з'явіцца пасля апрацоўкі aria-label бацькоўскага элемента.
+			const label = SCOPED.home.find((r) => r[1] === 'sale-label-' + b.id);
+			if (label) document.querySelectorAll(label[0] as string).forEach((target) => {
+				if ((label[2] as string[]).includes(target.getAttribute('aria-label') || ''))
+					target.setAttribute('aria-label', label[3] as string);
+			});
+		}
+		const data = b && (match[2] ? b.v : match[3] ? b.m : b.d);
+		return data ? blobOf(data) : undefined;
+	};
+	const localize = (el: Element) => {
+		if (el instanceof HTMLVideoElement || el instanceof HTMLSourceElement || el instanceof HTMLImageElement) {
+			const src = replace(el.getAttribute('src') || '', el);
+			if (src) {
+				el.src = src;
+				const video = el.parentElement;
+				if (el instanceof HTMLSourceElement && video instanceof HTMLVideoElement && !video.hasAttribute('src')
+					&& video.networkState !== HTMLMediaElement.NETWORK_EMPTY) {
+					const reload = () => {
+						video.removeEventListener('playing', reload);
+						video.removeEventListener('error', reload);
+						if (video.hasAttribute('src') || video.currentSrc === src || el.src !== src) return;
+						const playing = !video.paused;
+						video.load();
+						if (playing) video.play().catch(() => {});
+					};
+					// Не перарываем незавершаны play() старонкі пры познім запуску плагіна.
+					if (!video.paused && video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) {
+						video.addEventListener('playing', reload);
+						video.addEventListener('error', reload);
+					} else reload();
+				}
+			}
+			if (el instanceof HTMLVideoElement) {
+				const poster = replace(el.getAttribute('poster') || '');
+				if (poster) el.poster = poster;
+			}
+		} else if (el instanceof HTMLElement) {
+			const bg = el.style.backgroundImage;
+			if (!bg.includes('/clusters/seasonalsales/')) return;
+			const translated = bg.replace(/url\(["']?([^"')]+)["']?\)/g, (all, url) => {
+				const local = replace(url);
+				return local ? 'url("' + local + '")' : all;
+			});
+			if (translated !== bg) el.style.backgroundImage = translated;
+		}
+	};
+	const observer = new MutationObserver((records) => {
+		for (const record of records) localize(record.target as Element);
+	});
+	const watched = new WeakSet<Element>();
+	return () => {
+		document.querySelectorAll('#home_video_desktop, #home_video_desktop source, .page_background_holder, .page_background_holder_mobile, .menu_takeover_background img').forEach((el) => {
+			if (watched.has(el)) return;
+			watched.add(el);
+			localize(el);
+			observer.observe(el, { attributes: true, attributeFilter: ['src', 'poster', 'style'] });
+		});
+	};
+}
+
 const bannerPages = new Set<string>();
 function swapBanners() {
 	if (location.hostname !== 'store.steampowered.com') return;
@@ -1399,6 +1578,7 @@ function swapBanners() {
 		if (blobs[data]) return blobs[data];
 		return (blobs[data] = imageBlob(data));
 	};
+	const watchSeasonal = list.some((b) => b.k === 'seasonalsale') ? seasonalBanners(list, blobOf) : null;
 	const fixVideo = (v: HTMLVideoElement) => {
 		if ((v as any).__be) return;
 		const srcs = [v.getAttribute('src') || ''].concat(Array.from(v.querySelectorAll('source')).map((x) => x.getAttribute('src') || ''));
@@ -1426,6 +1606,7 @@ function swapBanners() {
 		if (r !== t) st.textContent = r;
 	};
 	const fix = () => {
+		watchSeasonal?.();
 		document.querySelectorAll('.page_background_holder, .page_background_holder_mobile').forEach((e) => {
 			const st = (e as HTMLElement).style;
 			const bg = st.backgroundImage || '';
