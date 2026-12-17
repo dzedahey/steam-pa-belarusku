@@ -1,7 +1,7 @@
 local logger     = require("logger")
 local millennium = require("millennium")
 
--- Код, які ўстаўляецца ў library.js Steam яшчэ да загрузкі тэкстаў інтэрфейсу:
+-- Код, які ўстаўляецца ў модуль лакалізацыі Steam яшчэ да загрузкі тэкстаў інтэрфейсу:
 -- 1) беларускія назвы месяцаў і дзён тыдня ў датах;
 -- 2) падмена радкоў інтэрфейсу беларускімі (з праверкай арыгінала).
 -- Ужо сабраны адным радком, каб Lua не склейвала яго і не трымала лішніх копій.
@@ -25,20 +25,42 @@ end
 local PATCHES = {
     {
         find = [[window\.LocalizationManager=]],
-        file = [[library\.js]],
+        file = [[(?:library|chunk~[0-9a-f]+)\.js]],
         transforms = {
             {
                 match = [[window\.LocalizationManager=]],
                 replace = D([==[@@INJECT@@]==]),
             }
         }
-    }
+    },
+    -- Новы кліент загружае слоўнікі як модулі JavaScript. Перакладаем толькі аб'екты,
+    -- з якіх Steam запаўняе карты лакалізацыі кліента і агульных кампанентаў.
+    {
+        file = [[chunk~[0-9a-f]+\.js]],
+        find = [[Object\.entries\(\w+\)\)\w+\.set\(`#`\+\w+,\w+\);]],
+        transforms = {
+            {
+                match = [[Object\.entries\((\w+)\)]],
+                replace = [[Object.entries(window.__beTranslateClientTokens?window.__beTranslateClientTokens(\1):\1)]],
+            }
+        }
+    },
+    {
+        file = [[chunk~[0-9a-f]+\.js]],
+        find = [[AddTokens\(\w+,\w+\)\{Object\.keys\(\w+\)]],
+        transforms = {
+            {
+                match = [[AddTokens\((\w+),(\w+)\)\{]],
+                replace = [[AddTokens(\1,\2){if(window.__beTranslateClientTokens){\1=window.__beTranslateClientTokens(\1);\2=window.__beTranslateClientTokens(\2)}]],
+            }
+        }
+    },
 }
 
 -- АЎТААБНАЎЛЕННЕ. Усе праверкі робіць бэкенд сам, адной функцыяй be_update: старонка налад
 -- толькі просіць «правер і абнаві» і паказвае вынік. Адрасы, ключ і бягучая версія ўшытыя
 -- сборшчыкам; ад frontend не прымаюцца ні адрасы, ні версіі, ні шляхі.
---   1) latest.json і подпіс — па фіксаваным адрасе (апошні выпуск на GitHub);
+--   1) latest.json і подпіс — з адпаведнага выпуску GitHub;
 --   2) подпіс ECDSA P-256 правяраецца ўшытым публічным ключом (крыптаграфія Windows, bcrypt);
 --   3) строгія фарматы: id, версія x.y.z, памер, SHA-256, адрас файла толькі ў выпуску гэтага рэпазіторыя;
 --   4) файл спампоўваецца на дыск, правяраецца памер і SHA-256 менавіта тых байтаў, што будуць запісаны;
@@ -204,8 +226,8 @@ local function backups()
     if okl and type(lst) == "table" then
         for _, e in ipairs(lst) do
             local n = tostring(type(e) == "table" and (e.path or e.name or e[1]) or e)
-            local v = n:match("%.star%.(%d+%.%d+%.%d+)$")
-            if v then t[#t + 1] = v end
+            local v = n:match("%.star%.([%d.]+)$")
+            if vparse(v) then t[#t + 1] = v end
         end
     end
     table.sort(t, function(a, b) return vcmp(a, b) == 1 end)
@@ -268,7 +290,7 @@ end
 local function check_pending(st)
     if not st.pending then return false end
     local dst = star_path()
-    if dst and st.pending_sha and file_sha(dst) == st.pending_sha then return true end
+    if vparse(st.pending) and dst and st.pending_sha and file_sha(dst) == st.pending_sha then return true end
     st.pending, st.pending_sha = nil, nil
     state_write(st)
     return false
@@ -303,39 +325,31 @@ end
 local function update(manual, channel)
     if not manual and type(utils) == "table" and settings_read().autoupdate == "0" then return "OFF" end
     local base = REPO .. "/releases/latest/download/"
-    if TEST_CHAN and channel == "test" then base = REPO .. "/releases/download/test/" end
-    if not CRYPTO_OK or PUBKEY == "" or type(http) ~= "table" or type(http.download) ~= "function"
+    local test = TEST_CHAN and channel == "test"
+    if test then base = REPO .. "/releases/download/test/" end
+    if type(http) ~= "table" or type(http.get) ~= "function" then return "ERR_NOSUPPORT" end
+    local text, err = get_small(base .. "latest.json", MAX_JSON)
+    if not text then return "ERR_NET " .. err end
+    if not CRYPTO_OK or PUBKEY == "" or type(http.download) ~= "function"
         or type(utils) ~= "table" or type(fs) ~= "table" then
-        -- Запасны рэжым «толькі паведаміць»: правяраць подпіс няма чым, таму нічога не ставім,
-        -- толькі чытаем нумар версіі (ён паказваецца карыстальніку, больш ні на што не ўплывае).
-        if type(http) ~= "table" or type(http.get) ~= "function" then return "ERR_NOSUPPORT" end
-        local text, e = get_small(base .. "latest.json", MAX_JSON)
-        if not text then return "ERR_NET " .. e end
+        -- Рэжым апавяшчэння без усталявання, калі праверыць подпіс няма чым.
         local ver = text:match('"version"%s*:%s*"([^"]*)"')
         if not vparse(ver) then return "ERR_FORMAT" end
         if vcmp(ver, VERSION) > 0 then return "NOTIFY " .. ver end
         return "UPTODATE " .. VERSION
     end
-    local text, e1 = get_small(base .. "latest.json", MAX_JSON)
-    if not text then return "ERR_NET " .. e1 end
-    local sigtxt, e2 = get_small(base .. "latest.json.sig", MAX_SIG)
-    if not sigtxt then return "ERR_NET sig " .. e2 end
+    local sigtxt, e = get_small(base .. "latest.json.sig", MAX_SIG)
+    if not sigtxt then return "ERR_NET sig " .. e end
     if not sig_ok(text, sigtxt) then
         log("bad signature of latest.json")
         return "ERR_SIG"
     end
     local f = manifest_fields(text)
     if not f then return "ERR_FORMAT" end
-    local tag = f.url:match("^https://github%.com/dzedahey/steam%-pa%-belarusku/releases/download/([%w%._%-]+)/by%.dzedahey%.steam%-be%.star$")
-    if not tag or tag:find("..", 1, true) then return "ERR_FORMAT url" end
     local ver, sha, size = f.version, f.sha, f.size
+    local tag = test and "test" or "v" .. ver
+    if f.url ~= REPO .. "/releases/download/" .. tag .. "/" .. STAR then return "ERR_FORMAT url" end
     local st = state_read()
-    -- «прапушчаная» версія мае сэнс, толькі пакуль яна і ёсць апошні выпуск: калі выйшла іншая
-    -- (або выпуск знялі), адмова састарэла і больш не паказваецца
-    if st.declined and st.declined ~= ver then
-        st.declined = nil
-        state_write(st)
-    end
     if vcmp(ver, VERSION) <= 0 then return "UPTODATE " .. VERSION end
     -- пакуль адно абнаўленне чакае перазапуску, другое не ставім (інакш сапсуецца рэзервовая копія)
     if check_pending(st) then return "PENDING " .. st.pending end
@@ -383,13 +397,15 @@ local function update(manual, channel)
         return "ERR_WRITE manifest"
     end
     -- журнал: спачатку стан (pending), потым замена. Без запісанага стану не замяняем.
+    local declined = st.declined
+    local order = vcmp(ver, declined)
     st.pending, st.pending_sha = ver, sha
-    if st.declined == ver then st.declined = nil end
+    if order and order >= 0 then st.declined = nil end
     if not state_write(st) then pcall(fs.remove, stg); return "ERR_WRITE state" end
     local okp, wp = put_file(stg, dst, sha, size)
     pcall(fs.remove, stg)
     if not okp then
-        st.pending, st.pending_sha = nil, nil
+        st.pending, st.pending_sha, st.declined = nil, nil, declined
         state_write(st)
         log("replace failed: " .. wp)
         return "ERR_WRITE " .. wp
@@ -429,7 +445,7 @@ function be_state()
         end
         local st = state_read()
         local upd
-        if st.pending and vcmp(VERSION, st.pending) >= 0 then
+        if vparse(st.pending) and vcmp(VERSION, st.pending) >= 0 then
             upd = (VERSION == st.pending) and VERSION or nil
             st.pending, st.pending_sha = nil, nil
             state_write(st)

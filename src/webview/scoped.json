@@ -1,0 +1,1073 @@
+{
+  "store": [
+    [
+      ".discount_prices > .discount_final_price.free",
+      "text",
+      [
+        "Free",
+        "Бесплатно",
+        "Безкоштовно",
+        "Za darmo",
+        "Bezpłatne",
+        "Free to Play",
+        "Free To Play",
+        "Бесплатная игра",
+        "Вільний доступ",
+        "Free to play",
+        "Darmowe"
+      ],
+      "Бясплатна"
+    ]
+  ],
+  "app": [
+    [
+      "#game_area_purchase .game_purchase_action_bg > .game_purchase_price",
+      "text",
+      [
+        "Free",
+        "Бесплатно",
+        "Безкоштовно",
+        "Za darmo",
+        "Bezpłatne",
+        "Free to Play",
+        "Free To Play",
+        "Бесплатная игра",
+        "Вільний доступ",
+        "Free to play",
+        "Darmowe"
+      ],
+      "Бясплатна"
+    ],
+    [
+      ".breadcrumbs .blockbg > a[href*=\"/dlc/\"]",
+      "text",
+      [
+        "Downloadable Content",
+        "Доп. контент",
+        "Завантажуваний вміст",
+        "Zawartość do pobrania"
+      ],
+      "DLC"
+    ],
+    [
+      "#game_area_purchase .game_area_dlc_bubble > .content > h1",
+      "text",
+      [
+        "Downloadable Content",
+        "Доп. контент",
+        "Завантажуваний вміст",
+        "Zawartość do pobrania"
+      ],
+      "DLC"
+    ],
+    [
+      "#gameHeaderCtn > .glance_details > p:has(> a[href*=\"/app/\"]), .game_area_dlc_bubble > .content > p:has(> a[href*=\"/app/\"])",
+      "text",
+      [
+        "This content requires the base game",
+        "Для запуска требуется Steam-версия игры",
+        "Для запуску цього вмісту необхідно мати придбану в Steam копію",
+        "Aby zagrać w tę zawartość, wymagana jest podstawowa wersja gry"
+      ],
+      "Каб карыстацца гэтым DLC, патрэбна асноўная гульня"
+    ],
+    [
+      "#gameHeaderCtn > .glance_details > p:has(> a[href*=\"/app/\"]), .game_area_dlc_bubble > .content > p:has(> a[href*=\"/app/\"])",
+      "punctuation",
+      [
+        "on Steam in order to play.",
+        "na Steam."
+      ],
+      "."
+    ],
+    [
+      "#game_area_purchase .game_area_purchase_game > h2[id^=\"game_area_purchase_section_free_\"]",
+      "text",
+      [
+        "Download %1$s",
+        "Загрузить %1$s",
+        "Завантажити %1$s",
+        "Pobierz %1$s"
+      ],
+      "Спампаваць «%1$s»"
+    ],
+    [
+      "#game_area_purchase .game_area_purchase_game > .game_purchase_discount_countdown, #game_area_purchase .game_area_purchase_game > .game_purchase_action > .game_purchase_discount_countdown, #game_area_purchase .game_area_purchase_game > .game_purchase_action .game_purchase_action_bg > .game_purchase_discount_countdown, #game_area_purchase .game_area_purchase_game > p",
+      "date",
+      [
+        "Play for free until %1$s",
+        "Играйте бесплатно до %1$s",
+        "Грайте безкоштовно до %1$s",
+        "Graj za darmo do %1$s"
+      ],
+      "Гуляйце бясплатна да %1$s"
+    ],
+    [
+      "#gameAreaDLCSection h2, #gameAreaDLCSection .gradientbg > h2",
+      "text",
+      [
+        "More DLC from this game",
+        "Больше DLC для этой игры",
+        "Більше DLC для цієї гри",
+        "Więcej DLC do tej gry"
+      ],
+      "Іншыя DLC для гэтай гульні"
+    ],
+    [
+      "#queueActionsCtn #shareBtn a[aria-label]",
+      "aria-label",
+      [
+        "Share",
+        "Поделиться",
+        "Поділитися",
+        "Udostępnij"
+      ],
+      "Абагуліць"
+    ],
+    [
+      "#queueActionsCtn [data-tooltip-text]",
+      "data-tooltip-text",
+      [
+        "Follow this product to see announcements in your community activity feed.",
+        "Следите за этим товаром, чтобы видеть объявления в ленте активности сообщества.",
+        "Стежте за цим товаром, аби побачити оголошення на вашій сторінці діяльності спільноти.",
+        "Obserwuj ten produkt, aby zobaczyć ogłoszenia w aktualnościach społeczności."
+      ],
+      "Падпішыцеся на гэты прадукт, каб бачыць яго абвесткі ў стужцы актыўнасці."
+    ],
+    [
+      "#queueActionsCtn [data-tooltip-text]",
+      "data-tooltip-text",
+      [
+        "Отримувати сповіщення електронною поштою, коли бажані продукти виходять чи отримують знижку"
+      ],
+      "Атрымліваць лісты, калі прадукты са спіса жаданага выходзяць або прадаюцца са зніжкай"
+    ],
+    [
+      "#queueActionsCtn [data-tooltip-text]",
+      "data-tooltip-text",
+      [
+        "Переглянути і налаштувати мою особисту чергу знахідок."
+      ],
+      "Паглядзець і наладзіць сваю чаргу рэкамендацый."
+    ]
+  ],
+  "home": [
+    [
+      ".main_reason",
+      "text",
+      [
+        "Now available in"
+      ],
+      "Ужо даступна ў"
+    ]
+  ],
+  "new": [
+    [
+      ".page_header_ctn.search h2.pageheader",
+      "text",
+      [
+        "New Releases",
+        "Новинки",
+        "Nowe tytuły"
+      ],
+      "Навінкі"
+    ],
+    [
+      ".page_header_ctn.search .breadcrumbs",
+      "text",
+      [
+        "> New Releases",
+        "> Новинки",
+        "> Nowe tytuły"
+      ],
+      "> Навінкі"
+    ],
+    [
+      ".page_header_ctn.search .breadcrumbs > a:first-child",
+      "text",
+      [
+        "All Products",
+        "Все продукты",
+        "Усі продукти",
+        "Wszystkie produkty"
+      ],
+      "Усе прадукты"
+    ],
+    [
+      "h2.discovery_queue_h2 > a",
+      "text",
+      [
+        "Your New Release Queue",
+        "Ваш список новинок",
+        "Ваша черга знахідок",
+        "Twoja kolejka nowych tytułów"
+      ],
+      "Ваша чарга навінак"
+    ],
+    [
+      "h2.discovery_queue_h2 > .header_inline",
+      "text",
+      [
+        "Explore all new releases starting with the latest and working backward",
+        "Узнайте о всех новинках, начиная с недавних",
+        "Перегляньте всі новинки, починаючи з найостанніших",
+        "Odkryj wszystkie premiery od najnowszych do najstarszych"
+      ],
+      "Паглядзіце ўсе навінкі, пачынаючы з найноўшых"
+    ],
+    [
+      ".tab_see_more",
+      "text",
+      [
+        "See more:",
+        "Больше:",
+        "Більше:",
+        "Zobacz więcej:"
+      ],
+      "Больш:"
+    ],
+    [
+      "#tab_newreleases_content_trigger > .tab_content",
+      "text",
+      [
+        "Popular New Releases",
+        "Популярные новинки",
+        "Популярні новинки",
+        "Popularne nowe tytuły"
+      ],
+      "Папулярныя навінкі"
+    ],
+    [
+      "#tab_allnewreleases_content_trigger > .tab_content",
+      "text",
+      [
+        "New Releases",
+        "Новинки",
+        "Nowe tytuły"
+      ],
+      "Навінкі"
+    ],
+    [
+      ".newonsteam_buckets > .bucket > h2",
+      "text",
+      [
+        "New Top Sellers",
+        "Лидеры продаж",
+        "Нові хіти продажу",
+        "Nowe bestsellery"
+      ],
+      "Новыя лідары продажаў"
+    ],
+    [
+      ".newonsteam_buckets > .bucket > h2 > .header_inline",
+      "text",
+      [
+        "Released This Month",
+        "среди новинок этого месяца",
+        "Вийшли цього місяця",
+        "wydane w tym miesiącu"
+      ],
+      "Выйшлі ў гэтым месяцы"
+    ],
+    [
+      ".newonsteam_headercap > .info",
+      "text",
+      [
+        "Popular this month",
+        "Популярное в этом месяце",
+        "Популярні цього місяця",
+        "Popularne w tym miesiącu"
+      ],
+      "Папулярная ў гэтым месяцы"
+    ],
+    [
+      ".discovery_queue_overlay_message",
+      "text",
+      [
+        "Click here to begin exploring your queue",
+        "Нажмите, чтобы открыть свой список рекомендаций",
+        "Клацніть тут, щоби перейти до своєї черги знахідок",
+        "Kliknij tutaj, aby rozpocząć przeglądanie swojej kolejki odkryć"
+      ],
+      "Націсніце, каб адкрыць сваю чаргу рэкамендацый"
+    ]
+  ],
+  "up": [
+    [
+      ".page_header_ctn.search h2.pageheader",
+      "text",
+      [
+        "Upcoming Releases",
+        "Скоро выйдут",
+        "Майбутні релізи",
+        "Nadchodzące tytuły"
+      ],
+      "Будучыя выпускі"
+    ],
+    [
+      ".page_header_ctn.search .breadcrumbs",
+      "text",
+      [
+        "> Upcoming Releases",
+        "> Скоро выйдут",
+        "> Майбутні релізи",
+        "> Nadchodzące tytuły"
+      ],
+      "> Будучыя выпускі"
+    ],
+    [
+      ".page_header_ctn.search .breadcrumbs > a:first-child",
+      "text",
+      [
+        "All Products",
+        "Все продукты",
+        "Усі продукти",
+        "Wszystkie produkty"
+      ],
+      "Усе прадукты"
+    ],
+    [
+      "h2.discovery_queue_h2 > a",
+      "text",
+      [
+        "Your Upcoming Releases Queue",
+        "Ваш список будущих продуктов",
+        "Ваша черга майбутніх релізів",
+        "Twoja kolejka nadchodzących tytułów"
+      ],
+      "Ваша чарга будучых выпускаў"
+    ],
+    [
+      "h2.discovery_queue_h2 > .header_inline",
+      "text",
+      [
+        "Explore all upcoming releases",
+        "Узнайте о всех продуктах, которые скоро выйдут",
+        "Огляньте всі майбутні релізи",
+        "Odkryj wszystkie nadchodzące tytuły"
+      ],
+      "Паглядзіце ўсе будучыя выпускі"
+    ],
+    [
+      ".tab_see_more",
+      "text",
+      [
+        "See more:",
+        "Больше:",
+        "Більше:",
+        "Zobacz więcej:"
+      ],
+      "Больш:"
+    ],
+    [
+      "#tab_newreleases_content_trigger > .tab_content",
+      "text",
+      [
+        "Popular Upcoming Releases",
+        "Популярные будущие новинки",
+        "Популярні майбутні релізи",
+        "Popularne nadchodzące tytuły"
+      ],
+      "Папулярныя будучыя выпускі"
+    ],
+    [
+      "#tab_allnewreleases_content_trigger > .tab_content",
+      "text",
+      [
+        "All Upcoming Releases",
+        "Все будущие продукты",
+        "Усі майбутні релізи",
+        "Wszystkie nadchodzące tytuły"
+      ],
+      "Усе будучыя выпускі"
+    ],
+    [
+      ".comingsoon_headercap > .info",
+      "text",
+      [
+        "Top Wishlists",
+        "Лидеры списков желаемого",
+        "Найкращі списки бажанного",
+        "Najlepsze z list życzeń"
+      ],
+      "Лідары спісаў жаданага"
+    ],
+    [
+      ".bucket.popularwishlist > h2",
+      "text",
+      [
+        "Top Wishlists",
+        "Лидеры списков желаемого",
+        "Найкращі списки бажанного",
+        "Najlepsze z list życzeń"
+      ],
+      "Лідары спісаў жаданага"
+    ],
+    [
+      ".bucket.popularwishlist > h2 > .header_inline",
+      "text",
+      [
+        "Popular wishlisted games",
+        "Игры, чаще всего попадающие в список желаемого",
+        "Популярні ігри в списках бажаного",
+        "Najczęściej dodawane gry do list życzeń"
+      ],
+      "Папулярныя гульні ў спісах жаданага"
+    ],
+    [
+      ".bucket.popularwishlist > h2 .right a > span",
+      "text",
+      [
+        "Browse All",
+        "Показать все",
+        "Оглянути все",
+        "Przeglądaj wszystkie"
+      ],
+      "Паглядзець усё"
+    ],
+    [
+      "#browse_all_coming_soon > h2",
+      "text",
+      [
+        "All Upcoming Releases",
+        "Все будущие продукты",
+        "Усі майбутні релізи",
+        "Wszystkie nadchodzące tytuły"
+      ],
+      "Усе будучыя выпускі"
+    ]
+  ],
+  "similar": [
+    [
+      "h2.morelike_section_divider",
+      "text",
+      [
+        "Upcoming Releases",
+        "Скоро выйдут",
+        "Майбутні релізи",
+        "Nadchodzące tytuły"
+      ],
+      "Будучыя выпускі"
+    ],
+    [
+      "h2.morelike_section_divider",
+      "text",
+      [
+        "Free Games",
+        "Бесплатные игры",
+        "Безкоштовні ігри",
+        "Darmowe gry"
+      ],
+      "Бясплатныя гульні"
+    ],
+    [
+      "h2.morelike_section_divider",
+      "text",
+      [
+        "Free Demo",
+        "Демо",
+        "Демоверсія",
+        "Bezpłatne demo"
+      ],
+      "Дэма-версіі"
+    ],
+    [
+      "h2.morelike_section_divider",
+      "text",
+      [
+        "New Releases",
+        "Новинки",
+        "Nowe tytuły"
+      ],
+      "Навінкі"
+    ],
+    [
+      "h2.morelike_section_divider",
+      "text",
+      [
+        "Top Sellers",
+        "Лидеры продаж",
+        "Хіти продажу",
+        "Bestsellery"
+      ],
+      "Лідары продажаў"
+    ],
+    [
+      ".breadcrumbs > a:first-child",
+      "text",
+      [
+        "Recommended",
+        "Рекомендация",
+        "Рекомендовані",
+        "Polecane"
+      ],
+      "Рэкамендаванае"
+    ],
+    [
+      ".breadcrumbs > span.breadcrumb_current_page",
+      "text",
+      [
+        "Similar items",
+        "Похожие товары",
+        "Схожі товари",
+        "Podobne pozycje"
+      ],
+      "Падобныя прадукты"
+    ],
+    [
+      ".similar_grid_item .buttons > a.recommendation_btn",
+      "text",
+      [
+        "More like this",
+        "Похожие товары",
+        "Більше подібного",
+        "Podobne tytuły"
+      ],
+      "Больш падобнага"
+    ],
+    [
+      ".similar_grid_item > .similar_grid_price > .regular_price",
+      "text",
+      [
+        "Free",
+        "Бесплатно",
+        "Безкоштовно",
+        "Za darmo",
+        "Bezpłatne",
+        "Free to Play",
+        "Free To Play",
+        "Бесплатная игра",
+        "Вільний доступ",
+        "Free to play",
+        "Darmowe"
+      ],
+      "Бясплатна"
+    ],
+    [
+      ".similar_grid_item > .similar_grid_price > .regular_price",
+      "text",
+      [
+        "Free Demo",
+        "Бесплатная демоверсия",
+        "Демоверсія",
+        "Darmowe demo"
+      ],
+      "Дэма-версія"
+    ],
+    [
+      ".recommendation_highlight > .highlight_description > h4",
+      "text",
+      [
+        "What is similar to %1$s?",
+        "Что похоже на %1$s?",
+        "Що є подібне до %1$s?",
+        "Co jest podobne do %1$s?"
+      ],
+      "Што падобнае да «%1$s»?"
+    ]
+  ],
+  "recs": [
+    [
+      ".header_area > h2.pageheader",
+      "text",
+      [
+        "The Community Recommends",
+        "Сообщество рекомендует",
+        "Спільнота рекомендує",
+        "Społeczność poleca"
+      ],
+      "Супольнасць рэкамендуе"
+    ],
+    [
+      ".header_area > h3",
+      "text",
+      [
+        "Discover games the Steam Community is currently enjoying based on recent reviews.",
+        "Узнайте, какие игры нравятся сообществу, прочитав недавние обзоры.",
+        "Досліджуйте ігри, якими, згідно з останніми рецензіями, захоплюється спільнота Steam.",
+        "Odkryj gry obecnie uwielbiane przez społeczność Steam w oparciu o ostatnie recenzje."
+      ],
+      "Адкрыйце для сябе гульні, якімі цяпер захапляецца супольнасць Steam, паводле нядаўніх водгукаў."
+    ],
+    [
+      "#ShowAdvancedControls > span",
+      "text",
+      [
+        "Filters & Options",
+        "Фильтры и настройки",
+        "Фільтри й параметри",
+        "Filtry i opcje"
+      ],
+      "Фільтры і параметры"
+    ],
+    [
+      "#HideAdvancedControls > span",
+      "text",
+      [
+        "Hide Filters & Options",
+        "Скрыть фильтры и настройки",
+        "Приховати фільтри й параметри",
+        "Ukryj filtry i opcje"
+      ],
+      "Схаваць фільтры і параметры"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Filter By Date",
+        "Сортировать по дате",
+        "Фільтрувати за датою:",
+        "Filtruj według daty"
+      ],
+      "Перыяд напісання"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Filter by Playtime",
+        "Фильтр по времени в игре",
+        "Фільтрувати за зіграним часом",
+        "Filtruj według czasu gry"
+      ],
+      "Час у гульні"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Filter By Tags",
+        "Фильтр по меткам",
+        "Фільтрувати за позначками",
+        "Filtruj według tagów"
+      ],
+      "Меткі"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Filter By Language",
+        "Фильтр по языку",
+        "Фільтрувати за мовою",
+        "Filtruj według języka"
+      ],
+      "Мова водгукаў"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Exclude",
+        "Исключить",
+        "Виключити",
+        "Wyklucz"
+      ],
+      "Выключыць"
+    ],
+    [
+      "#ReviewControls .trending_reviews_control_header",
+      "text",
+      [
+        "Other",
+        "Другое",
+        "Інше",
+        "Inne"
+      ],
+      "Іншае"
+    ],
+    [
+      "#ReviewControls label[for=\"review_type_filter_helpful\"]",
+      "text",
+      [
+        "Written in the Last Day",
+        "За последние сутки",
+        "Написані за останній день",
+        "Napisane w ciągu ostatnich 24 godzin"
+      ],
+      "За апошнія суткі"
+    ],
+    [
+      "#ReviewControls label[for=\"review_type_filter_helpful_week\"]",
+      "text",
+      [
+        "Written in the Last Week",
+        "За прошедшую неделю",
+        "Написані за останній тиждень",
+        "Napisane w ciągu ostatniego tygodnia"
+      ],
+      "За апошні тыдзень"
+    ],
+    [
+      "#ReviewControls label[for=\"review_type_filter_helpful_month\"]",
+      "text",
+      [
+        "Written in the Last Month",
+        "За прошедший месяц",
+        "Написані за останній місяць",
+        "Napisane w ciągu ostatniego miesiąca"
+      ],
+      "За апошні месяц"
+    ],
+    [
+      "#ReviewControls label[for=\"review_playtime_preset_1\"]",
+      "text",
+      [
+        "Over 1 hour",
+        "Более часа",
+        "Понад 1 годину",
+        "Ponad 1 godz."
+      ],
+      "Больш за 1 гадзіну"
+    ],
+    [
+      "#ReviewControls label[for=\"review_playtime_preset_10\"]",
+      "text",
+      [
+        "Over 10 hours",
+        "Более 10 ч.",
+        "Понад 10 год.",
+        "Ponad 10 godz."
+      ],
+      "Больш за 10 гадзін"
+    ],
+    [
+      "#ReviewControls label[for=\"review_playtime_preset_100\"]",
+      "text",
+      [
+        "Over 100 hours",
+        "Более 100 ч.",
+        "Понад 100 год.",
+        "Ponad 100 godz."
+      ],
+      "Больш за 100 гадзін"
+    ],
+    [
+      "#ReviewControls label[for=\"review_playtime_preset_custom\"]",
+      "text",
+      [
+        "Pick your own range",
+        "Выберите свой диапазон",
+        "Оберіть власний діапазон",
+        "Wybierz swój własny zakres"
+      ],
+      "Задаць свой дыяпазон"
+    ],
+    [
+      "#ReviewControls #app_reviews_playtime_range_text_min",
+      "text",
+      [
+        "No minimum",
+        "Без минимума",
+        "Без мінімуму",
+        "Bez minimum"
+      ],
+      "Без мінімуму"
+    ],
+    [
+      "#ReviewControls #app_reviews_playtime_range_text_max",
+      "text",
+      [
+        "No maximum",
+        "Без максимума",
+        "Без максимуму",
+        "Bez maksimum"
+      ],
+      "Без максімуму"
+    ],
+    [
+      "#ReviewControls #app_tag_filter, #ReviewControls #app_tag_exclude",
+      "placeholder",
+      [
+        "Enter a tag",
+        "Введите метку",
+        "Введіть позначку",
+        "Wpisz tag"
+      ],
+      "Увядзіце метку"
+    ],
+    [
+      ".review .read_more, .review_container .read_more, .review_box .read_more",
+      "text",
+      [
+        "Read the entire review",
+        "Прочитать весь обзор",
+        "Прочитати всю рецензію",
+        "Przeczytaj całą recenzję"
+      ],
+      "Чытаць увесь водгук"
+    ]
+  ],
+  "hub": [
+    [
+      ".learnMore > a > span",
+      "text",
+      [
+        "Upload a video",
+        "Загрузить видео",
+        "Вивантажити відео",
+        "Prześlij wideo"
+      ],
+      "Запампаваць відэа"
+    ],
+    [
+      ".learnMore > a > span",
+      "text",
+      [
+        "How do I share a screenshot?",
+        "Как разместить скриншот?",
+        "Як мені поділитися знімком екрана?",
+        "Jak udostępnić zrzut ekranu?"
+      ],
+      "Як абагуліць здымак экрана?"
+    ],
+    [
+      ".learnMore > a > span",
+      "text",
+      [
+        "About Reviews",
+        "Об обзорах",
+        "Про рецензії",
+        "O recenzjach"
+      ],
+      "Пра водгукі"
+    ],
+    [
+      ".apphub_friend_block > .apphub_CardContentMoreLink",
+      "number",
+      [
+        "%1$s products in account",
+        "Продуктов на аккаунте: %1$s",
+        "Володіє %1$s продуктами",
+        "%1$s prod. na koncie"
+      ],
+      "Прадуктаў на ўліковым запісе: %1$s"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(All Time)",
+        "(за всё время)",
+        "(за весь час)",
+        "(w ogóle)"
+      ],
+      "(ўвесь час)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Today)",
+        "(за сегодня)",
+        "(сьогодні)",
+        "(dzisiaj)"
+      ],
+      "(сёння)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Week)",
+        "(за неделю)",
+        "(цього тижня)",
+        "(tydzień)"
+      ],
+      "(тыдзень)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Three Months)",
+        "(за 3 месяца)",
+        "(за три місяці)",
+        "(3 mies.)"
+      ],
+      "(3 месяцы)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Six Months)",
+        "(за 6 месяцев)",
+        "(шість місяців)",
+        "(6 mies.)"
+      ],
+      "(6 месяцаў)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Year)",
+        "(за год)",
+        "(рік)",
+        "(Rok)"
+      ],
+      "(год)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(All Time)",
+        "(за всё время)",
+        "(за весь час)",
+        "(w ogóle)"
+      ],
+      "(ўвесь час)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Today)",
+        "(за сегодня)",
+        "(сьогодні)",
+        "(dzisiaj)"
+      ],
+      "(сёння)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Week)",
+        "(за неделю)",
+        "(цього тижня)",
+        "(tydzień)"
+      ],
+      "(тыдзень)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Month)",
+        "(за месяц)",
+        "(місяць)",
+        "(Miesiąc)"
+      ],
+      "(месяц)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Three Months)",
+        "(за 3 месяца)",
+        "(за три місяці)",
+        "(3 mies.)"
+      ],
+      "(3 месяцы)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Six Months)",
+        "(за 6 месяцев)",
+        "(шість місяців)",
+        "(6 mies.)"
+      ],
+      "(6 месяцаў)"
+    ],
+    [
+      "#filterselect_options .option > .filterselect_subtext, #filterselect_activeday > .filterselect_subtext",
+      "text",
+      [
+        "(Year)",
+        "(за год)",
+        "(рік)",
+        "(Rok)"
+      ],
+      "(год)"
+    ],
+    [
+      "#filterselect_activeday, #filterselect_options .option",
+      "text",
+      [
+        "Most Popular",
+        "Самые популярные",
+        "Найпопулярніші",
+        "Najpopularniejsze"
+      ],
+      "Папулярныя"
+    ],
+    [
+      "#filterselect_activeday, #filterselect_options .option",
+      "text",
+      [
+        "Most Helpful",
+        "Самые полезные",
+        "Найкорисніші",
+        "Najbardziej przydatne"
+      ],
+      "Карысныя"
+    ]
+  ],
+  "charts": [
+    [
+      "a[href*=\"/charts/topselling/\"]",
+      "text",
+      [
+        "SEE ALL 100 TOP SELLERS",
+        "ПОКАЗАТЬ ВСЕ 100 ЛИДЕРОВ ПРОДАЖ",
+        "ВСІ 100 ХІТІВ ПРОДАЖУ",
+        "ZOBACZ WSZYSTKIE 100 BESTSELLERÓW"
+      ],
+      "Усе 100 лідараў продажаў"
+    ],
+    [
+      "a[href$=\"/charts/mostplayed\"]",
+      "text",
+      [
+        "SEE ALL 100 MOST PLAYED",
+        "ПОКАЗАТЬ ВСЕ 100 САМЫХ ПОПУЛЯРНЫХ",
+        "ВСІ 100 НАЙПОПУЛЯРНІШИХ ІГОР",
+        "ZOBACZ WSZYSTKIE 100 NAJCZĘŚCIEJ GRANYCH"
+      ],
+      "Усе 100 самых папулярных гульняў"
+    ]
+  ],
+  "curators": [
+    [
+      ".page_header_ctn h2.pageheader",
+      "text",
+      [
+        "Steam Curators",
+        "Кураторы Steam",
+        "Куратори Steam",
+        "Kuratorzy Steam"
+      ],
+      "Куратары Steam"
+    ],
+    [
+      ".page_header_ctn a[href*=\"/curators/mycurators/\"], .page_content a[href*=\"/curators/mycurators/\"]",
+      "text",
+      [
+        "Followed",
+        "Отслеживаемые",
+        "Відстеження",
+        "Obserwowani"
+      ],
+      "Падпіскі"
+    ],
+    [
+      ".page_header_ctn a[href*=\"/curators/recommendedcurators/\"], .page_content a[href*=\"/curators/recommendedcurators/\"]",
+      "text",
+      [
+        "Find More Curators",
+        "Найти других кураторов",
+        "Знайти більше кураторів",
+        "Znajdź więcej kuratorów"
+      ],
+      "Знайсці больш куратараў"
+    ]
+  ]
+}

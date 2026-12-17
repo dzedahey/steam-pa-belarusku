@@ -1,6 +1,6 @@
 ﻿# Праверка падпісанага выпуску — тая самая, што будзе рабіць аўтаабнаўленне плагіна ў карыстальніка:
-#   1) подпіс latest.json правяраецца публічным ключом (ECDSA P-256 + SHA-256, сродкамі Windows);
-#   2) памер і SHA-256 файла плагіна (пасля раскадавання base64) супадаюць з latest.json.
+#   1) подпіс маніфеста правяраецца публічным ключом (ECDSA P-256 + SHA-256, сродкамі Windows);
+#   2) ID, нумар версіі, URL, памер і SHA-256 файла плагіна адпавядаюць выпуску.
 # Запуск: powershell -NoProfile -ExecutionPolicy Bypass -File verify_release.ps1 -Dir <папка> -PublicKey <base64>
 param([Parameter(Mandatory = $true)][string]$Dir, [Parameter(Mandatory = $true)][string]$PublicKey)
 $ErrorActionPreference = 'Stop'
@@ -16,10 +16,15 @@ try {
     $sig = [Convert]::FromBase64String(([IO.File]::ReadAllText((Join-Path $Dir 'latest.json.sig'))).Trim())
     if (-not $ec.VerifyData($data, $sig)) { Write-Output 'FAIL signature'; exit 2 }
     $j = [Text.Encoding]::UTF8.GetString($data) | ConvertFrom-Json
-    $name = Split-Path $j.star.url -Leaf
-    $f = Join-Path $Dir $name
-    $bytes = [IO.File]::ReadAllBytes($f)
-    if ($j.star.encoding -eq 'base64') { $bytes = [Convert]::FromBase64String([Text.Encoding]::ASCII.GetString($bytes)) }
+    if ($j.id -cne 'by.dzedahey.steam-be') { throw 'invalid plugin id' }
+    if ($j.version -cnotmatch '^[0-9]+\.[0-9]+\.[0-9]+$' -or $j.version.Length -gt 20) {
+        throw 'invalid version'
+    }
+    $base = 'https://github.com/dzedahey/steam-pa-belarusku/releases/download/'
+    $name = 'by.dzedahey.steam-be.star'
+    if ($j.star.url -cne ($base + 'v' + $j.version + '/' + $name) -and
+        $j.star.url -cne ($base + 'test/' + $name)) { throw 'invalid release URL' }
+    $bytes = [IO.File]::ReadAllBytes((Join-Path $Dir $name))
     if ($bytes.Length -ne [int64]$j.star.size) { Write-Output ("FAIL size " + $bytes.Length); exit 3 }
     $sha = [Security.Cryptography.SHA256]::Create()
     $h = (($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') }) -join '')

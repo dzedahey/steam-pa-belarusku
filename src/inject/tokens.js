@@ -9,6 +9,7 @@ var HO=Object.prototype.hasOwnProperty;
 function fix(o){S.files++;for(var k in o){if(!HO.call(P,k))continue;var v=o[k];if(typeof v!=="string")continue;var vs=P[k],hl=hh(v).split(' '),hit=null;
 for(var q=0;q<hl.length&&hit===null;q++){var hp=' '+hl[q]+' ';for(var i=0;i<vs.length&&hit===null;i++){if((' '+vs[i][1]+' ').indexOf(hp)>=0)hit=vs[i][0];}}
 if(hit!==null){o[k]=hit;S.applied++;}else{var mine=false;for(var j=0;j<vs.length;j++){if(vs[j][0]===v)mine=true;}if(!mine&&S.skipped.length<500)S.skipped.push(k);}}}
+window.__beTranslateClientTokens=function(o){if(!o||typeof o!=="object")return o;var copy=Object.assign({},o);fix(copy);return copy;};
 var OP=JSON.parse;
 JSON.parse=function(t,r){var o=OP.call(JSON,t,r);try{if(o&&typeof o==="object"&&!Array.isArray(o)){for(var i=0;i<MK.length;i++){if(HO.call(o,MK[i])){fix(o);break;}}}}catch(err){}return o;};
 var P2=JSON.parse(`@@PACK2@@`.split(F(0xE001)).join(F(92)).split(F(0xE000)).join(F(36)).split(F(0xE002)).join(F(96)));

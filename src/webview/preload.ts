@@ -28,7 +28,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const LOG = '[steam-be web]';   // асобна: гэты код выконваецца ўжо ў самой старонцы
 	const w = window as any;
 	if (w.__beWeb) return;
-	const S: any = (w.__beWeb = { v: '0.8.5', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
+	const S: any = (w.__beWeb = { v: '0.8.6', tags: 0, get: 0, dom: 0, lang: '', url: location.href });
 	const TIME: any = (w.__beTime = Object.assign({}, TM || {}, { main: tMain }));
 	const HO = Object.prototype.hasOwnProperty;
 	const h = (s: string) => { let x = 0x811c9dc5; for (let i = 0; i < s.length; i++) { x ^= s.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return (x % 2176782336).toString(36); };
@@ -66,7 +66,9 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	const LCODE: Record<string, string> = { english: 'en', russian: 'ru', ukrainian: 'uk', polish: 'pl' };
 	const qs = (location.search.match(/[?&]l=([a-z]+)/) || [])[1] || '';
 	const ck = (document.cookie.match(/(?:^|;\s*)Steam_Language=([a-z]+)/) || [])[1] || '';
-	const lm = (document.documentElement.lang || LCODE[qs] || LCODE[ck] || '').toLowerCase();
+	const receiptLanguage = location.hostname === 'help.steampowered.com'
+		? location.pathname.match(/^\/(en|ru|uk|pl)\/wizard\/HelpViewReceipt\//i)?.[1] : '';
+	const lm = (receiptLanguage || document.documentElement.lang || LCODE[qs] || LCODE[ck] || '').toLowerCase();
 	const col = /^ru/.test(lm) ? 2 : /^uk/.test(lm) ? 3 : /^pl/.test(lm) ? 4 : /^en/.test(lm) ? 1 : 0;
 	S.lang = lm + ':' + col;
 	// 2a. Радкі з ID (па тэксце) — калі адзін тэкст мае некалькі перакладаў, бярэм самы частый.
@@ -280,6 +282,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 		scopes.push('community-profile-widget');
 		if (path === '/discussions') scopes.push('forums-game-list');
 		if (/^\/app\/\d+(?:\/discussions(?:\/.*)?)?$/.test(path)) scopes.push('discussion-navigation');
+		if (/^\/app\/\d+\/allnews$/.test(path)) scopes.push('app-news');
 		if (path === '/market') scopes.push('market-index');
 		if (/^\/(?:id|profiles)\/[^/]+$/.test(path)) scopes.push('profile-badge');
 		if (/^\/app\/\d+\/(?:videos|screenshots|images|reviews)$/.test(path)) scopes.push('hub');
@@ -287,18 +290,39 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	}
 	const supportHost = location.hostname === 'help.steampowered.com';
 	const articleCode = supportHost ? path.match(/^\/(?:[a-z-]+\/)?faqs\/view\/([a-f0-9-]+)$/i)?.[1].toUpperCase() : undefined;
-	if (supportHost) scopes.push('support-wizard');
-	if (supportHost && /^\/(?:[a-z-]+\/)?accountdata(?:\/|$)/i.test(path)) scopes.push('support-accountdata');
-	if (supportHost && /^\/(?:[a-z-]+\/)?(?:login|wizard\/login)$/i.test(path)) scopes.push('support-login');
-	if (articleCode) {
-		scopes.unshift('support-faq-' + articleCode.toLowerCase());
-		scopes.push('support-faq-ui');
+	function supportScopes(): string[] {
+		const active: string[] = [];
+		const pagePath = location.pathname.replace(/\/$/, '');
+		const legacy = !articleCode && location.hash.match(/^#!?(Help[A-Za-z]+(?:\/[^?#]*)?(?:\?[^#]*)?)$/i)?.[1];
+		const page = legacy ? new URL('/wizard/' + legacy, location.origin) : location;
+		const wizard = page.pathname.match(/^\/(?:[a-z-]+\/)?wizard\/([^/]+)/i)?.[1].toLowerCase();
+		if (wizard === 'helpwithunknowncharges') active.push('support-unknown-charges');
+		if (wizard === 'helprequests') active.push('support-requests');
+		const game = wizard === 'helpwithgame' || wizard === 'helpwithgameissue' || wizard === 'helpwithgametechnicalissue' || wizard === 'helpcontactfortechnicalissue';
+		const purchase = wizard === 'helpwithmypurchase' || wizard === 'helpwithpurchaseissue';
+		if (game) {
+			if (wizard === 'helpwithgameissue' && new URLSearchParams(page.search).get('issueid') === '123') active.push('support-removal');
+			active.push('support-game-details');
+		}
+		if (purchase) active.push('support-purchase');
+		if (game || purchase || wizard === 'helpwithrefund') active.push('support-refund');
+		if (wizard === 'helpviewreceipt') active.push('support-receipt');
+		active.push('support-wizard');
+		if (/^\/(?:[a-z-]+\/)?accountdata(?:\/|$)/i.test(pagePath)) active.push('support-accountdata');
+		if (/^\/(?:[a-z-]+\/)?(?:login|wizard\/login)$/i.test(pagePath)) active.push('support-login');
+		if (articleCode) {
+			active.unshift('support-faq-' + articleCode.toLowerCase());
+			active.push('support-faq-ui');
+		}
+		return active;
 	}
 	const accountColumns = [col, ...[1, 2, 3, 4].filter((c) => c !== col)];
+	if (scopes.includes('home') || scopes.includes('recs')) scopes.push('review-carousel');
+	if (replayPage) scopes.push('replay');
 	const accountNavigationDict = scopes.includes('account') ? mkZD(D['Аккаунт'] || [], accountColumns) : null;
 	const accountLanguageDict = scopes.includes('account-language') ? mkZD(D['Языки'] || [], accountColumns) : undefined;
 	const ACCOUNT_PREFS_EXCLUDED = '#global_header, #footer, .store_header_ctn, #store_header, .responsive_store_nav, #responsive_page_menu, [data-featuretarget^="store-menu"], .app_tag, .tag_name, .tag_dynamic, [data-tagid], [data-tag-id], .match, .custom_word, .custom_word_list, .game_name, .app_name, a[href*="/app/"], a[href*="/bundle/"], a[href*="/sub/"]';
-	const scopedRules = scopes.flatMap((scope) => (scoped[scope] || []).map(([sel, kind, originals, be]) => ({
+	const compileScope = (scope: string) => (scoped[scope] || []).map(([sel, kind, originals, be]) => ({
 		sel: scope === 'account-preferences' ? `:is(${sel}):not(:is(${ACCOUNT_PREFS_EXCLUDED}, :is(${ACCOUNT_PREFS_EXCLUDED}) *))` : sel,
 		kind, be,
 		exact: originals.filter((s) => !s.includes('%1$s')),
@@ -315,8 +339,28 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			}).join('');
 			return { re: new RegExp('^' + body + '$'), keys };
 		}),
-	})));
-	const hasScopedHashes = scopedRules.some((rule) => rule.kind === 'hash-text');
+	}));
+	const compiledScopes = new Map<string, ReturnType<typeof compileScope>>();
+	function rulesFor(active: string[]) {
+		return active.flatMap((scope) => {
+			let rules = compiledScopes.get(scope);
+			if (!rules) {
+				rules = compileScope(scope);
+				compiledScopes.set(scope, rules);
+			}
+			return rules;
+		});
+	}
+	let supportRoute = supportHost ? location.href : '';
+	let scopedRules = rulesFor(supportHost ? supportScopes() : scopes);
+	let hasScopedHashes = scopedRules.some((rule) => rule.kind === 'hash-text');
+	// Майстар Steam змяняе URL, а потым падмяняе змесціва таго ж дакумента.
+	function refreshSupportRules() {
+		if (!supportHost || supportRoute === location.href) return;
+		supportRoute = location.href;
+		scopedRules = rulesFor(supportScopes());
+		hasScopedHashes = scopedRules.some((rule) => rule.kind === 'hash-text');
+	}
 	function scopedText(p: Element, text: string, attr = ''): string | null {
 		if (!scopedRules.length) return null;
 		const current = text.replace(/\s+/g, ' ');
@@ -828,7 +872,7 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 	function fixText(n: Node) {
 		const raw = n.nodeValue || '';
 		const minLength = scopes.includes('remote-detail') ? 1 : 2;
-		if (raw.length < minLength || raw.length > 600) return;
+		if (raw.length < minLength || raw.length > (articleCode ? 2200 : 600)) return;
 		if (MINE.get(n) === raw) return;
 		const t = raw.trim();
 		if (t.length < minLength || !/\p{L}/u.test(t)) return;
@@ -1153,14 +1197,19 @@ function mainWorld(P: Record<string, string[][]>, D: Record<string, any[][]>, TB
 			const translated = scopedText(title, original) ?? original;
 			if (translated.startsWith('Уліковы запіс ')) playtestTitle = { element: title, original, translated };
 		}
+		refreshSupportRules();
 		fixNode(document.body);
 		if (supportHost || scopes.some((scope) => ['remote-detail', 'friends', 'dlc', 'account'].includes(scope))) fixNode(title);
-		if (supportHost && title) new MutationObserver(() => fixNode(title)).observe(title, {childList: true, subtree: true, characterData: true});
+		if (supportHost && title) new MutationObserver(() => {
+			refreshSupportRules();
+			fixNode(title);
+		}).observe(title, {childList: true, subtree: true, characterData: true});
 		addSupportOverview();
 		TIME.pass1 = performance.now();
 		TIME.dom1 = S.dom;
 		const remote = scopes.includes('remote');
 		new MutationObserver((ms) => {
+			refreshSupportRules();
 			for (const m of ms) {
 				if (m.type === 'characterData') fixText(m.target);
 				else if (m.type === 'attributes') {

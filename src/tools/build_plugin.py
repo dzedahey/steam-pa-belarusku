@@ -68,7 +68,8 @@ VERIFY_PS1 = os.path.join(DOCS_DIR, "verify_release.ps1")
 CRYPTO_REQ = "cryptography>=42"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)    # аднолькавая дата файлаў у архівах: той жа змест -> той жа архіў
 
-VERSION = "0.8.5"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+VERSION = "0.8.6"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+UPDATE_ASSETS = ("latest.json", "latest.json.sig")
 PLUGIN_ID = "by.dzedahey.steam-be"          # не менять: по нему Millennium узнаёт плагин
 PLUGIN_NAME = "Steam па-беларуску by Dzed Ahey"
 PLUGIN_DESC = "Неафіцыйны беларускі пераклад кліента, Крамы, Супольнасці і інтэрфейсу Падтрымкі Steam. Аўтар: Dzed Ahey. Для юрыдычных тэкстаў і зваротаў у Падтрымку Steam часова выключайце плагін і карыстайцеся арыгіналамі Valve."
@@ -800,7 +801,7 @@ def release_files(folder):
     if os.path.isdir(folder):
         for name in os.listdir(folder):
             if (name.startswith(NAME_PREFIX) or name.startswith("RELEASE_") or
-                    name in ("SHA256SUMS.txt", "manifest.json", STAR_NAME, STAR_B64, "latest.json", "latest.json.sig")):
+                    name in ("SHA256SUMS.txt", "manifest.json", STAR_NAME, STAR_B64, *UPDATE_ASSETS)):
                 out.append(name)
     return sorted(out)
 
@@ -1023,8 +1024,7 @@ def make_release(star):
                 if name.startswith(NAME_PREFIX):
                     os.remove(os.path.join(RELEASE, name))
             for name in os.listdir(RELEASE):          # старыя апісанні і сумы
-                if name.startswith("RELEASE_") or name in ("SHA256SUMS.txt", "manifest.json", STAR_NAME, STAR_B64,
-                                                            "latest.json", "latest.json.sig"):
+                if name.startswith("RELEASE_") or name in ("SHA256SUMS.txt", "manifest.json", STAR_NAME, STAR_B64, *UPDATE_ASSETS):
                     os.remove(os.path.join(RELEASE, name))
             for name in os.listdir(tmp):
                 os.replace(os.path.join(tmp, name), os.path.join(RELEASE, name))
@@ -1173,16 +1173,22 @@ def release_tag():
     return "v" + VERSION
 
 
-def sign_release(star):
-    """build\\github: файл плагіна, latest.json і latest.json.sig. Потым правярае подпіс
-    тым жа спосабам, што і плагін у карыстальніка (PowerShell + сродкі Windows).
+def verify_manifest_signature(public_key, data, signature):
+    """Правярае подпіс у тым жа фармаце r || s, што і бэкенд Millennium."""
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
-    ДВА ПРАВІЛЫ СУМЯШЧАЛЬНАСЦІ (абнаўленне выконвае код СТАРОЙ, усталяванай версіі):
-    1) Не мяняць фармат latest.json: палі id, version, star.url, star.size, star.sha256 павінны
-       застацца з тымі ж назвамі і сэнсам. Новыя палі дадаваць можна.
-    2) Не мяняць ключ подпісу без пераходнага выпуску: спачатку выпуск, падпісаны СТАРЫМ ключом,
-       з ужо ўшытым НОВЫМ; толькі потым выпускі, падпісаныя новым ключом."""
-    import datetime, getpass
+    raw = base64.b64decode(signature.strip(), validate=True)
+    if len(raw) != 64:
+        raise ValueError("Некарэктная даўжыня подпісу маніфеста.")
+    r, s = int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big")
+    public_key.verify(encode_dss_signature(r, s), data, ec.ECDSA(hashes.SHA256()))
+
+
+def sign_release(star):
+    """Падпісвае маніфест і правярае файл плагіна перад публікацыяй."""
+    import datetime, getpass, tempfile
     if not need_module("cryptography", CRYPTO_REQ):
         return 2
     from cryptography.hazmat.primitives import hashes, serialization
@@ -1190,81 +1196,86 @@ def sign_release(star):
     from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
     say()
     say("Подпись выпуска %s..." % VERSION)
-    KEY_FILE = key_file()
-    if not os.path.isfile(KEY_FILE):
-        say("  Нет ключа подписи (%s). Сначала запустите «Создать ключи подписи.bat»." % KEY_FILE)
+    key_path = key_file()
+    if not os.path.isfile(key_path):
+        say("  Нет ключа подписи (%s). Сначала запустите «Создать ключи подписи.bat»." % key_path)
         return 3
     try:
-        pub = io.open(PUBLIC_KEY_FILE, encoding="ascii").read().strip()
-    except Exception:
-        say("  Нет файла публичного ключа " + PUBLIC_KEY_FILE)
+        with open(PUBLIC_KEY_FILE, encoding="ascii") as fh:
+            pub = fh.read().strip()
+        with open(key_path, "rb") as fh:
+            pem = fh.read()
+    except OSError as e:
+        say("  ОШИБКА: не удалось прочитать ключ (%s)." % e)
         return 3
-    # Файл плагіна для аўтаабнаўлення (бэкенд спампоўвае яго на дыск праз http.download)
-    raw_star = open(star, "rb").read()
-    shutil.copyfile(star, os.path.join(RELEASE, STAR_NAME))
-    latest = {
-        "id": PLUGIN_ID,
-        "version": VERSION,
-        "date": datetime.date.today().isoformat(),
-        "star": {"url": "%s/releases/download/%s/%s" % (REPO_URL, release_tag(), STAR_NAME),
-                 "size": len(raw_star), "sha256": hashlib.sha256(raw_star).hexdigest()},
-        "notes": "%s/releases/tag/%s" % (REPO_URL, release_tag()),
-    }
-    data = (json.dumps(latest, ensure_ascii=True, sort_keys=True, indent=1) + "\n").encode("ascii")
     key = None
     for _ in range(3):
         pw = getpass.getpass("  Пароль ключа подписи: ")
         try:
-            key = serialization.load_pem_private_key(open(KEY_FILE, "rb").read(), pw.encode("utf-8"))
+            key = serialization.load_pem_private_key(pem, pw.encode("utf-8"))
             break
         except (ValueError, TypeError):
             say("  Неверный пароль.")
     if key is None:
         return 3
-    if _pub_b64(key.public_key()) != pub:
-        say("  ОШИБКА: ключ в %s не соответствует публичному ключу проекта (%s)." % (KEY_FILE, PUBLIC_KEY_FILE))
+    public_key = key.public_key()
+    if _pub_b64(public_key) != pub:
+        say("  ОШИБКА: закрытый ключ не соответствует публичному ключу проекта.")
         return 3
-    r, s_ = decode_dss_signature(key.sign(data, ec.ECDSA(hashes.SHA256())))
-    sig = base64.b64encode(r.to_bytes(32, "big") + s_.to_bytes(32, "big")).decode("ascii")
-    with open(os.path.join(RELEASE, "latest.json"), "wb") as fh:
-        fh.write(data)
-    with io.open(os.path.join(RELEASE, "latest.json.sig"), "w", encoding="ascii", newline="\n") as fh:
-        fh.write(sig + "\n")
-    # праверка №1 — тут жа, бібліятэкай Python
+
+    tag = release_tag()
     try:
-        raw = base64.b64decode(pub)
-        pk = ec.EllipticCurvePublicNumbers(int.from_bytes(raw[:32], "big"), int.from_bytes(raw[32:], "big"),
-                                           ec.SECP256R1()).public_key()
-        from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
-        pk.verify(encode_dss_signature(r, s_), data, ec.ECDSA(hashes.SHA256()))
+        with tempfile.TemporaryDirectory(dir=RELEASE, prefix=".signed-") as staged:
+            staged_star = os.path.join(staged, STAR_NAME)
+            shutil.copyfile(star, staged_star)
+            latest = {
+                "id": PLUGIN_ID,
+                "version": VERSION,
+                "date": datetime.date.today().isoformat(),
+                "star": {"url": "%s/releases/download/%s/%s" % (REPO_URL, tag, STAR_NAME),
+                         "size": os.path.getsize(staged_star), "sha256": sha256_file(staged_star)},
+                "notes": "%s/releases/tag/%s" % (REPO_URL, tag),
+            }
+            data = (json.dumps(latest, ensure_ascii=True, sort_keys=True, indent=1) + "\n").encode("ascii")
+            r, s = decode_dss_signature(key.sign(data, ec.ECDSA(hashes.SHA256())))
+            signature = base64.b64encode(r.to_bytes(32, "big") + s.to_bytes(32, "big")) + b"\n"
+            verify_manifest_signature(public_key, data, signature)
+            payloads = {"latest.json": data, "latest.json.sig": signature}
+            for filename, payload in payloads.items():
+                with open(os.path.join(staged, filename), "wb") as fh:
+                    fh.write(payload)
+            if platform.system().lower() == "windows" and os.path.isfile(VERIFY_PS1):
+                res = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass",
+                                      "-File", VERIFY_PS1, "-Dir", staged, "-PublicKey", pub],
+                                     stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                out = res.stdout.decode("utf-8", "replace").strip()
+                if res.returncode != 0 or out != "OK " + VERSION:
+                    say("  ОШИБКА: проверка подписи через PowerShell не прошла: " + out)
+                    return 4
+                say("  Подпись проверена (Python и PowerShell): " + out)
+            else:
+                say("  Подпись проверена (Python).")
+            payload_names = (STAR_NAME, *UPDATE_ASSETS)
+            for filename in payload_names:
+                os.replace(os.path.join(staged, filename), os.path.join(RELEASE, filename))
     except Exception as e:
-        say("  ОШИБКА: подпись не проверилась (%s)." % e)
+        say("  ОШИБКА: не удалось подготовить подписанный выпуск (%s)." % e)
         return 4
-    # праверка №2 — як у карыстальніка: PowerShell і сродкі Windows
-    if platform.system().lower() == "windows" and os.path.isfile(VERIFY_PS1):
-        res = subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", VERIFY_PS1,
-                              "-Dir", RELEASE, "-PublicKey", pub], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-        out = res.stdout.decode("utf-8", "replace").strip()
-        if res.returncode != 0 or not out.startswith("OK"):
-            say("  ОШИБКА: проверка подписи через PowerShell не прошла: " + out)
-            return 4
-        say("  Подпись проверена (Python и PowerShell): " + out)
-    else:
-        say("  Подпись проверена (Python).")
-    try:                                           # сумы новых файлаў — у manifest і апісанне выпуску
-        man = json.load(io.open(RELEASE_MANIFEST, encoding="utf-8"))
-        man["files"][STAR_NAME] = latest["star"]["sha256"]
-        man["files"]["latest.json"] = hashlib.sha256(data).hexdigest()
+    try:
+        with io.open(RELEASE_MANIFEST, encoding="utf-8") as fh:
+            man = json.load(fh)
+        for filename in payload_names:
+            man["files"][filename] = sha256_file(os.path.join(RELEASE, filename))
         with io.open(RELEASE_MANIFEST, "w", encoding="utf-8") as fh:
             json.dump(man, fh, ensure_ascii=False, indent=1)
         write_release_notes(man)
-    except Exception as e:
+    except (OSError, ValueError, KeyError) as e:
         say("  (не удалось обновить описание выпуска: %s)" % e)
     say()
-    say("Выпуск %s готов. Загрузите на GitHub в выпуск с тегом %s ВСЕ ПЯТЬ файлов из build\\github:" % (VERSION, release_tag()))
-    for n in (BASE_NAME + "_ustalyoushchyk.zip", BASE_NAME + "_uruchnuyu.zip", STAR_NAME, "latest.json", "latest.json.sig"):
-        say("  " + n)
-    say("Тег должен быть именно %s — по нему автообновление находит файл плагина." % release_tag())
+    say("Выпуск %s готов. Загрузите на GitHub в выпуск с тегом %s все файлы из build\\github:" % (VERSION, tag))
+    for filename in (BASE_NAME + "_ustalyoushchyk.zip", BASE_NAME + "_uruchnuyu.zip", *payload_names):
+        say("  " + filename)
+    say("Тег должен быть именно %s — по нему автообновление находит файл плагина." % tag)
     return 0
 
 
@@ -1283,7 +1294,7 @@ def write_release_notes(man):
     і SHA256SUMS.txt. Сумы бяруцца з manifest.json — з тых самых архіваў, што ляжаць побач."""
     files = man.get("files", {})
     order = [BASE_NAME + "_ustalyoushchyk.zip", BASE_NAME + "_uruchnuyu.zip", BASE_NAME + ".exe", STAR_NAME,
-             "latest.json"]
+             *UPDATE_ASSETS]
     rows, sums = [], []
     for name in order:
         if name in files:
@@ -1291,7 +1302,7 @@ def write_release_notes(man):
                 inner = ""
             elif name == STAR_NAME and os.path.isfile(os.path.join(RELEASE, STAR_NAME)):
                 inner = " (асобны файл — для аўтаабнаўлення)"
-            elif name == "latest.json":
+            elif name in UPDATE_ASSETS:
                 inner = " (для аўтаабнаўлення)"
             else:
                 inner = " (унутры архіва)"
@@ -1417,8 +1428,14 @@ def main():
         return make_keys()
     if "--update-millennium" in sys.argv:
         return update_millennium_pin()
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", VERSION) or len(VERSION) > 20:
+        say("ОШИБКА: номер версии должен иметь формат X.Y.Z.")
+        return 2
     install = "--install" in sys.argv
     sign = "--sign" in sys.argv
+    if sign and release_tag() not in ("v" + VERSION, "test"):
+        say("ОШИБКА: допустимые теги выпуска: v%s и test." % VERSION)
+        return 2
     for p in (XLSX, os.path.join(PLUGIN, "millennium.toml"), os.path.join(PLUGIN, "inject", "tokens.js"),
               os.path.join(PLUGIN, "inject", "main.lua.tpl"), os.path.join(PLUGIN, "webview", "preload.ts")):
         if not os.path.exists(p):
