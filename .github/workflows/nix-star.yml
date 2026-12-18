@@ -1,0 +1,40 @@
+# Keeps nix/latest.json (the plugin version the NixOS flake installs) in step with the latest release.
+# Commits only after the release's latest.json passes the author's signature check (nix/update-star.py).
+name: nix-star
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 6 * * *" # backstop in case assets were uploaded after the release event
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nix-star
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download latest.json and signature
+        run: |
+          base=https://github.com/${{ github.repository }}/releases/latest/download
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/latest.json" "$base/latest.json"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/latest.json.sig" "$base/latest.json.sig"
+      - name: Verify signature and update nix/latest.json
+        run: python3 nix/update-star.py "$RUNNER_TEMP/latest.json" "$RUNNER_TEMP/latest.json.sig" src/tools/release/public_key.txt nix/latest.json
+      - name: Commit if changed
+        run: |
+          git diff --quiet -- nix/latest.json && { echo "already up to date"; exit 0; }
+          version=$(python3 -c 'import json; print(json.load(open("nix/latest.json"))["version"])')
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "nix: plugin v$version" -- nix/latest.json
+          git push origin HEAD:main
