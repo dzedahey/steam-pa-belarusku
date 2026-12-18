@@ -68,12 +68,41 @@ Steam на Linux цяпер па змаўчанні запускае 64-бітн
 
 ### Linux (іншыя дыстрыбутывы)
 
-Не правяралася, але павінна працаваць так:
+Millennium не падтрымлівае Steam з Flatpak і Snap ([дакументацыя](https://docs.steambrew.app/users/getting-started/installation)).
 
-1. Усталюйце Millennium 3.7 або навейшы з [steambrew.app](https://steambrew.app) і адзін раз запусціце Steam.
+1. Усталюйце Steam з пакета дыстрыбутыва (Arch — `multilib`, Debian — `contrib`, Ubuntu — `multiverse`, Fedora — RPM Fusion nonfree, openSUSE — `repo-non-oss`), адзін раз запусціце яго і ўвайдзіце. На Debian і Ubuntu спачатку ўключыце архітэктуру i386: `sudo dpkg --add-architecture i386 && sudo apt-get update`.
 2. Закрыйце Steam цалкам: меню Steam → Выйсці.
-3. Скапіруйце `by.dzedahey.steam-be.star` у `~/.local/share/millennium/plugins`.
-4. Запусціце Steam і ўключыце плагін у наладах Millennium (раздзел Plugins).
+3. Усталёўшчыку Millennium патрэбныя `curl`, `tar`, `sudo` і `jq`: `sudo pacman -S --needed jq`, `sudo dnf install -y jq` або `sudo zypper install -y jq`. На Debian і Ubuntu яшчэ `libssl-dev:i386`: `sudo apt-get install -y curl jq libssl-dev:i386`.
+4. Усталюйце Millennium (праверана на 3.7.0). Скрыпт папросіць пароль sudo і пацверджанне. Націсніце Enter. Скрыпт можа выключыць удзел у бэта-тэставанні Steam.
+
+   ```sh
+   curl -fsSL "https://steambrew.app/install.sh" | bash
+   ```
+
+   Millennium падключаецца да 64-бітнага (`steamrt64`) і 32-бітнага кліента Steam. На Arch — толькі да 64-бітнага: для 32-бітнага там няма OpenSSL 3.
+
+5. Спампуйце плагін, праверце SHA-256 і пакладзіце яго ў папку плагінаў:
+
+   ```sh
+   (cd "$(mktemp -d)" &&
+   curl -fLO https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.7/by.dzedahey.steam-be.star &&
+   echo "4d268b9c555d90051156f1b5c0314543f80ff3a745eacb89739d0f0d5c2e709e  by.dzedahey.steam-be.star" | sha256sum -c &&
+   mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins" &&
+   mv by.dzedahey.steam-be.star "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/")
+   ```
+
+6. Уключыце плагін, пакуль Steam закрыты, або потым у наладах Millennium (раздзел Plugins):
+
+   ```sh
+   conf="${XDG_CONFIG_HOME:-$HOME/.config}/millennium/config.json"
+   mkdir -p "$(dirname "$conf")" && { [ -s "$conf" ] || echo '{}' > "$conf"; } &&
+   jq '.plugins.enabledPlugins = ((.plugins.enabledPlugins // []) + ["by.dzedahey.steam-be"] | unique)' "$conf" > "$conf.tmp" &&
+   mv "$conf.tmp" "$conf" || { rm -f "$conf.tmp"; false; }
+   ```
+
+7. Запусціце Steam і выберыце рускую мову: Steam → Налады → Інтэрфейс → Мова.
+
+Каманды праверылі ў чыстых кантэйнерах Arch, Debian 13, Ubuntu 24.04, Fedora 43 і openSUSE Tumbleweed. Не правяралі ўсталяванне і запуск самога Steam і працу Millennium у ім.
 
 ## Абнаўленне
 
