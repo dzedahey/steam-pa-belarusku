@@ -73,7 +73,7 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
 1. Усталюйце Steam з пакета дыстрыбутыва (Arch — `multilib`, Debian — `contrib`, Ubuntu — `multiverse`, Fedora — RPM Fusion nonfree, openSUSE — `repo-non-oss`), адзін раз запусціце яго і ўвайдзіце. На Debian і Ubuntu спачатку ўключыце архітэктуру i386: `sudo dpkg --add-architecture i386 && sudo apt-get update`.
 2. Закрыйце Steam цалкам: меню Steam → Выйсці.
 3. Усталёўшчыку Millennium патрэбныя `curl`, `tar`, `sudo` і `jq`: `sudo pacman -S --needed jq`, `sudo dnf install -y jq` або `sudo zypper install -y jq`. На Debian і Ubuntu яшчэ `libssl-dev:i386`: `sudo apt-get install -y curl jq libssl-dev:i386`.
-4. Усталюйце Millennium (праверана на 3.7.0). Скрыпт папросіць пароль sudo і пацверджанне. Націсніце Enter. Скрыпт можа выключыць удзел у бэта-тэставанні Steam.
+4. Усталюйце Millennium (праверана на 3.7.0). Скрыпт спытае пацверджанне (націсніце Enter) і, магчыма, пароль sudo. Скрыпт можа выключыць удзел у бэта-тэставанні Steam.
 
    ```sh
    curl -fsSL "https://steambrew.app/install.sh" | bash
@@ -81,12 +81,13 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
 
    Millennium падключаецца да 64-бітнага (`steamrt64`) і 32-бітнага кліента Steam. На Arch — толькі да 64-бітнага: для 32-бітнага там няма OpenSSL 3.
 
-5. Спампуйце плагін, праверце SHA-256 і пакладзіце яго ў папку плагінаў:
+5. Спампуйце апошні выпуск плагіна, праверце яго SHA-256 па `latest.json` і пакладзіце ў папку плагінаў:
 
    ```sh
    (cd "$(mktemp -d)" &&
-   curl -fLO https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.7/by.dzedahey.steam-be.star &&
-   echo "4d268b9c555d90051156f1b5c0314543f80ff3a745eacb89739d0f0d5c2e709e  by.dzedahey.steam-be.star" | sha256sum -c &&
+   base=https://github.com/dzedahey/steam-pa-belarusku/releases/latest/download &&
+   curl -fLO "$base/latest.json" && curl -fLO "$base/by.dzedahey.steam-be.star" &&
+   echo "$(jq -r .star.sha256 latest.json)  by.dzedahey.steam-be.star" | sha256sum -c &&
    mkdir -p "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins" &&
    mv by.dzedahey.steam-be.star "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/")
    ```
