@@ -2,6 +2,6 @@
 {fetchurl}:
 fetchurl {
   name = "by.dzedahey.steam-be.star";
-  url = "https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.4/by.dzedahey.steam-be.star";
-  sha256 = "9ffd1fff9e1a4d7eb656c939492c5117ccc84918d2e039673070ef4d19d55883"; # from the release's signed latest.json
+  url = "https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.7/by.dzedahey.steam-be.star";
+  sha256 = "4d268b9c555d90051156f1b5c0314543f80ff3a745eacb89739d0f0d5c2e709e"; # from the release's signed latest.json
 }
