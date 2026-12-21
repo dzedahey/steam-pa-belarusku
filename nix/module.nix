@@ -7,30 +7,33 @@
   cfg = config.programs.steam.belarusian;
   id = "by.dzedahey.steam-be";
   star = pkgs.callPackage ./star.nix {};
-  millennium = pkgs.callPackage ./millennium.nix {};
 in {
   options.programs.steam.belarusian.enable = lib.mkEnableOption "Steam па-беларуску (Millennium plugin)";
 
   config = lib.mkIf cfg.enable {
-    # Runs at every Steam launch inside the FHS env, as the user: hooks Millennium into the
-    # 64-bit client (it dlopens libXtst.so.6 from steamrt64/), links the plugin and keeps it enabled.
-    programs.steam.package = pkgs.steam.override {
-      extraProfile = ''
-        steamroot="$HOME/.local/share/Steam"
-        mkdir -p "$steamroot/steamrt64"
-        ln -sfn ${millennium}/lib/libmillennium_bootstrap_x64.so "$steamroot/steamrt64/libXtst.so.6"
-        # drop links left by nixpkgs' steamWithMillennium (32-bit client hook); they dangle after GC
-        for l in "$steamroot"/ubuntu12_{32,64}/libXtst.so.6; do
-          case "$(readlink "$l")" in /nix/store/*-millennium-*) rm -f "$l" ;; esac
-        done
+    assertions = [
+      {
+        # older Millennium hooks only the 32-bit client, while Steam now starts the 64-bit one (steamrt64)
+        assertion = lib.versionAtLeast pkgs.millennium.version "3.7";
+        message = "programs.steam.belarusian needs Millennium >= 3.7 in nixpkgs (found ${pkgs.millennium.version}); update nixpkgs.";
+      }
+    ];
 
-        plugins="''${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins"
-        mkdir -p "$plugins" && ln -sfn ${star} "$plugins/${id}.star"
-        conf="''${XDG_CONFIG_HOME:-$HOME/.config}/millennium/config.json"
-        mkdir -p "$(dirname "$conf")"
-        [ -s "$conf" ] || echo '{}' > "$conf"
-        ${pkgs.jq}/bin/jq '.plugins.enabledPlugins = ((.plugins.enabledPlugins // []) + ["${id}"] | unique)' "$conf" > "$conf.tmp" \
-          && mv "$conf.tmp" "$conf" || rm -f "$conf.tmp"
+    # steamWithMillennium hooks Millennium into the 64-bit client. extraProfile runs at every Steam
+    # launch, as the user: it installs the plugin file only. The user enables it in Millennium → Plugins.
+    programs.steam.package = pkgs.steamWithMillennium.override {
+      extraProfile = ''
+        star="''${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/${id}.star"
+        case "$(readlink "$star")" in
+          /nix/store/*-${id}.star) ln -sfn ${star} "$star" ;; # ours: update
+          *)
+            if [ -e "$star" ] || [ -L "$star" ]; then
+              echo "steam-pa-belarusku: $star was not installed by the NixOS module, leaving it as is; delete it to let the module manage the plugin" >&2
+            else
+              mkdir -p "$(dirname "$star")" && ln -s ${star} "$star"
+            fi
+            ;;
+        esac
       '';
     };
   };

@@ -43,7 +43,7 @@
 
 ### Linux (NixOS)
 
-Steam на Linux цяпер па змаўчанні запускае 64-бітны кліент. Для яго патрэбны Millennium 3.7 або навейшы. Модуль NixOS ставіць яго сам і падключае плагін.
+Модуль ставіць Steam з Millennium (`pkgs.steamWithMillennium`) і кладзе плагін у `~/.local/share/millennium/plugins`. Патрэбны `nixpkgs` з Millennium 3.7 або навейшым: старыя версіі не падключаюцца да 64-бітнага кліента, які Steam цяпер запускае па змаўчанні.
 
 1. Дадайце рэпазіторый у `flake.nix` і падключыце модуль:
 
@@ -62,26 +62,19 @@ Steam на Linux цяпер па змаўчанні запускае 64-бітн
    ```
 
 3. Выканайце `nixos-rebuild switch`, закрыйце Steam цалкам (меню Steam → Выйсці) і запусціце зноў.
-4. Выберыце рускую мову: Steam → Налады → Інтэрфейс → Мова.
+4. Уключыце плагін у наладах Millennium (раздзел Plugins) і перазапусціце Steam, калі Millennium прапануе.
+5. Выберыце мову Steam: англійскую, рускую, украінскую або польскую (лепш рускую). Steam → Налады → Інтэрфейс → Мова.
 
-Модуль пры кожным запуску Steam кладзе плагін у `~/.local/share/millennium/plugins` і ўключае яго ў наладах Millennium.
+Модуль не мяняе налады Millennium: выключаны плагін застаецца выключаным. Калі `by.dzedahey.steam-be.star` у папцы плагінаў пакладзены не модулем (уручную або іншай спасылкай), модуль яго не чапае. Каб перайсці на модуль, выдаліце гэты файл і перазапусціце Steam.
 
 ### Linux (іншыя дыстрыбутывы)
 
 Millennium не падтрымлівае Steam з Flatpak і Snap ([дакументацыя](https://docs.steambrew.app/users/getting-started/installation)).
 
 1. Усталюйце Steam з пакета дыстрыбутыва (Arch — `multilib`, Debian — `contrib`, Ubuntu — `multiverse`, Fedora — RPM Fusion nonfree, openSUSE — `repo-non-oss`), адзін раз запусціце яго і ўвайдзіце. На Debian і Ubuntu спачатку ўключыце архітэктуру i386: `sudo dpkg --add-architecture i386 && sudo apt-get update`.
-2. Закрыйце Steam цалкам: меню Steam → Выйсці.
-3. Усталёўшчыку Millennium патрэбныя `curl`, `tar`, `sudo` і `jq`: `sudo pacman -S --needed jq`, `sudo dnf install -y jq` або `sudo zypper install -y jq`. На Debian і Ubuntu яшчэ `libssl-dev:i386`: `sudo apt-get install -y curl jq libssl-dev:i386`.
-4. Усталюйце Millennium (праверана на 3.7.0). Скрыпт спытае пацверджанне (націсніце Enter) і, магчыма, пароль sudo. Скрыпт можа выключыць удзел у бэта-тэставанні Steam.
-
-   ```sh
-   curl -fsSL "https://steambrew.app/install.sh" | bash
-   ```
-
-   Millennium падключаецца да 64-бітнага (`steamrt64`) і 32-бітнага кліента Steam. На Arch — толькі да 64-бітнага: для 32-бітнага там няма OpenSSL 3.
-
-5. Спампуйце апошні выпуск плагіна, праверце яго SHA-256 па `latest.json` і пакладзіце ў папку плагінаў:
+2. Усталюйце Millennium 3.7 або навейшы па [афіцыйнай інструкцыі](https://docs.steambrew.app/users/getting-started/installation). Старыя версіі не падключаюцца да 64-бітнага кліента Steam.
+3. Закрыйце Steam цалкам: меню Steam → Выйсці.
+4. Спампуйце апошні выпуск плагіна, праверце яго SHA-256 па `latest.json` і пакладзіце ў папку плагінаў. Патрэбныя `curl` і `jq`.
 
    ```sh
    (cd "$(mktemp -d)" &&
@@ -92,18 +85,10 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
    mv by.dzedahey.steam-be.star "${XDG_DATA_HOME:-$HOME/.local/share}/millennium/plugins/")
    ```
 
-6. Уключыце плагін, пакуль Steam закрыты, або потым у наладах Millennium (раздзел Plugins):
+5. Запусціце Steam, уключыце плагін у наладах Millennium (раздзел Plugins) і перазапусціце Steam, калі Millennium прапануе.
+6. Выберыце мову Steam: англійскую, рускую, украінскую або польскую (лепш рускую). Steam → Налады → Інтэрфейс → Мова.
 
-   ```sh
-   conf="${XDG_CONFIG_HOME:-$HOME/.config}/millennium/config.json"
-   mkdir -p "$(dirname "$conf")" && { [ -s "$conf" ] || echo '{}' > "$conf"; } &&
-   jq '.plugins.enabledPlugins = ((.plugins.enabledPlugins // []) + ["by.dzedahey.steam-be"] | unique)' "$conf" > "$conf.tmp" &&
-   mv "$conf.tmp" "$conf" || { rm -f "$conf.tmp"; false; }
-   ```
-
-7. Запусціце Steam і выберыце рускую мову: Steam → Налады → Інтэрфейс → Мова.
-
-Каманды праверылі ў чыстых кантэйнерах Arch, Debian 13, Ubuntu 24.04, Fedora 43 і openSUSE Tumbleweed. Не правяралі ўсталяванне і запуск самога Steam і працу Millennium у ім.
+Крок 4 праверылі ў чыстых кантэйнерах Arch, Debian 13, Ubuntu 24.04, Fedora 43 і openSUSE Tumbleweed. Не правяралі ўсталяванне і запуск самога Steam і працу Millennium у ім.
 
 ## Абнаўленне
 
@@ -117,7 +102,7 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
 
 Абнавіць уручную можна так: запусціце новы ўсталёўшчык або скапіруйце новы `.star` з заменай. Steam пры гэтым павінен быць закрыты.
 
-На Linux аўтаабнаўлення няма. На NixOS новая версія прыходзіць з абнаўленнем flake (`nix flake update steam-pa-belarusku`), на іншых дыстрыбутывах — уручную.
+На Linux аўтаабнаўлення няма. На NixOS выканайце `nix flake update steam-pa-belarusku` і `nixos-rebuild switch`, потым перазапусціце Steam. На іншых дыстрыбутывах паўтарыце крок 4 з усталявання, пакуль Steam закрыты.
 
 ## Прыватнасць і бяспека
 
@@ -142,6 +127,7 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
 Спачатку закрыйце Steam цалкам.
 
 - **Калі ставілі ўсталёўшчыкам:** Параметры Windows → Праграмы → «Steam па-беларуску by Dzed Ahey» → Выдаліць. Усталёўшчык спытае, ці выдаліць і Millennium. Калі адказаць «Так», ён спампуе афіцыйны ўсталёўшчык Millennium у часовую папку, праверыць яго і адкрые — выберыце ў ім выдаленне. Папку `Steam\millennium` цалкам усталёўшчык не выдаляе: калі ў ёй засталіся чужыя файлы, ён пакажа шлях.
+- **NixOS:** выдаліце `programs.steam.belarusian.enable = true;` з канфігурацыі, выканайце `nixos-rebuild switch` і выдаліце спасылку `~/.local/share/millennium/plugins/by.dzedahey.steam-be.star`. Налады Millennium і іншыя плагіны застануцца. Каб пакінуць Millennium, укажыце `programs.steam.package = pkgs.steamWithMillennium;`.
 - **Калі ставілі ўручную:** выдаліце `by.dzedahey.steam-be.star` з папкі плагінаў. Millennium выдаляецца яго ўласным усталёўшчыкам.
 
 Пасля выдалення можна выдаліць і папку `%LOCALAPPDATA%\SteamBE`.
@@ -165,7 +151,7 @@ Millennium не падтрымлівае Steam з Flatpak і Snap ([дакуме
 - `tools/release` — публічны ключ і праверка выпуску;
 - `tools/tests` — тэсты аўтаабнаўлення.
 
-Тэчка `nix` і `flake.nix` — модуль для NixOS: ён бярэ гатовы `.star` з выпуску (з праверкай SHA-256) і Millennium для 64-бітнага кліента Steam.
+Тэчка `nix` і `flake.nix` — модуль для NixOS: ён бярэ гатовы `.star` з выпуску (з праверкай SHA-256) і ставіць Steam з Millennium з `nixpkgs`.
 
 Самі пакеты перакладу збіраюцца з рабочай табліцы аўтара, яна сюды не выкладаецца. Гатовы плагін ёсць у кожным выпуску. У пакетах ляжаць беларускія радкі, хэшы арыгіналаў, зыходныя фразы і назвы метак (EN/RU/UK/PL), а таксама беларускія версіі некаторых банераў.
 
