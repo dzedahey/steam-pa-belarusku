@@ -1,9 +1,14 @@
--- Харнес: запускае main.lua з падробленымі модулямі Millennium (файлы — у /tmp/h)
-local MAIN, VER = arg[1], arg[2]
-local ROOT = "/tmp/h"
-local function rd(p) local f = io.open(p, "rb"); if not f then return nil end; local s = f:read("a"); f:close(); return s end
-local function wr(p, s) local f = assert(io.open(p, "wb")); f:write(s); f:close() end
-local function mkdirp(p) os.execute("mkdir -p '" .. p .. "'") end
+-- Віртуальныя файлы, Millennium і GitHub. Усе байты застаюцца ў памяці.
+local ROOT = "C:/fixture"
+local files, dirs
+function RESET()
+  files, dirs = {}, {}
+  GETS, DOWNLOADS, WRITES, READY, READS, LOADS = 0, 0, 0, 0, 0, 0
+end
+RESET()
+local function rd(p) READS = READS + 1; return files[p] end
+local function wr(p, s) WRITES = WRITES + 1; files[p] = s end
+local function mkdirp(p) WRITES = WRITES + 1; dirs[p] = true end
 local VALID = {}
 local function hexs(s) return (s:gsub(".", function(c) return string.format("%02x", c:byte()) end)) end
 local b64c = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -17,23 +22,31 @@ local function b64d(data)
     if (#x ~= 8) then return '' end; local c = 0; for i = 1, 8 do c = c + (x:sub(i, i) == '1' and 2 ^ (8 - i) or 0) end; return string.char(math.floor(c)) end))
 end
 package.preload["logger"] = function() return { info = function() end } end
-package.preload["millennium"] = function() return { version = function() return "v3.6.3" end, steam_path = function() return ROOT .. "/steam" end, ready = function() end } end
+package.preload["millennium"] = function() return { version = function() return "v3.6.3" end, steam_path = function() return ROOT .. "/steam" end, ready = function() READY = READY + 1 end } end
 package.preload["utils"] = function() return {
-  getenv = function(k) if k == "LOCALAPPDATA" then return ROOT .. "/lad" end end,
+  getenv = function(k) if k == "LOCALAPPDATA" and not NO_LAD then return ROOT .. "/lad" end end,
   read_file = function(p) local s = rd(p); if not s then error("no file " .. p) end; MAXREAD = math.max(MAXREAD or 0, #s); return s end,
   write_file = function(p, s) if FAILWRITE and p:find(FAILWRITE, 1, true) then return false, "denied" end; wr(p, s); return true end,
-  append_file = function(p, s) local f = io.open(p, "ab"); f:write(s); f:close(); return true end,
+  append_file = function(p, s) wr(p, (rd(p) or "") .. s); return true end,
   hex_encode = hexs, base64_decode = b64d, time_ms = function() return os.time() * 1000 end } end
 package.preload["fs"] = function() return {
-  exists = function(p) return rd(p) ~= nil or os.execute("test -d '" .. p .. "'") == true end,
+  exists = function(p) return rd(p) ~= nil or dirs[p] == true end,
   create_directories = function(p) mkdirp(p) end,
   copy = function(a, b, t) local s = rd(a); if not s then error("copy: no " .. a) end; wr(b, s); return true end,
-  rename = function(a, b, t) local ok, e = os.rename(a, b); if not ok then error(e) end; return true end,
-  remove = function(p) os.remove(p) end,
+  rename = function(a, b, t) wr(b, assert(rd(a))); wr(a, nil); return true end,
+  remove = function(p) wr(p, nil) end,
   file_size = function(p) local s = rd(p); return s and #s end,
-  list = function(p) local t = {}; local h = io.popen("ls -1 '" .. p .. "' 2>/dev/null"); for l in h:lines() do t[#t + 1] = l end; h:close(); return t end } end
+  list = function(p)
+    local t = {}
+    for path in pairs(files) do
+      if path:sub(1,#p) == p then t[#t + 1] = path:sub(#p + 1) end
+    end
+    return t
+  end } end
 package.preload["http"] = function()
   local function local_of(url)
+    assert(url:find("https://github.com/dzedahey/steam-pa-belarusku/releases/", 1, true) == 1)
+    if url:match("%.star$") then DOWNLOADS = DOWNLOADS + 1 else GETS = GETS + 1 end
     local tag, name = url:match("/releases/download/([^/]+)/([^/]+)$")
     if not tag then tag, name = "latest", url:match("/releases/latest/download/([^/]+)$") end
     return ROOT .. "/remote/" .. tag .. "/" .. name
@@ -44,11 +57,12 @@ package.preload["http"] = function()
 end
 package.loaded["ffi"] = nil; package.loaded["http"] = nil; package.loaded["fs"] = nil; package.loaded["utils"] = nil
 package.preload["ffi"] = function()
-  local ffi = {}
+  if NO_FFI_MODULE then error("no FFI module") end
+  local ffi = { os = PLATFORM or "Windows" }
   function ffi.cdef() end
   function ffi.new(t) return { s = "" } end
   function ffi.string(b, n) return b.s end
-  function ffi.load() if NOFFI then error("no bcrypt") end return {
+  function ffi.load() LOADS = LOADS + 1; if NOFFI then error("no bcrypt") end return {
     BCryptOpenAlgorithmProvider = function(h) h[0] = "alg"; return 0 end,
     BCryptHash = function(h, a, b, data, n, out) out.s = sha2.digest256(data); return 0 end,
     BCryptImportKeyPair = function(h, a, t, k) k[0] = "key"; return 0 end,
@@ -75,8 +89,8 @@ function RD(p) return rd(ROOT .. p) end
 function STAR() return rd(ROOT .. "/steam/millennium/plugins/by.dzedahey.steam-be.star") end
 function SETSTAR(s) mkdirp(ROOT .. "/steam/millennium/plugins"); wr(ROOT .. "/steam/millennium/plugins/by.dzedahey.steam-be.star", s) end
 function LOAD(ver)
-  local src = rd(MAIN):gsub('local VERSION   = "[^"]*"', 'local VERSION   = "' .. ver .. '"'):gsub("local TEST_CHAN = false", NOTEST and "local TEST_CHAN = false" or "local TEST_CHAN = true")
-  local f = assert(load(src, "main.lua"))
+  if not REAL_FFI then package.loaded["ffi"] = nil end
+  local src = MAIN:gsub('local VERSION   = "[^"]*"', 'local VERSION   = "' .. ver .. '"'):gsub("local TEST_CHAN = false", NOTEST and "local TEST_CHAN = false" or "local TEST_CHAN = true")
+  local f = assert((loadstring or load)(src, "main.lua"))
   return f()
 end
-dofile(arg[3])

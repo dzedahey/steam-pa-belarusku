@@ -31,7 +31,7 @@ r"""
 Ключ --install (или «Собрать и установить в мой Steam.bat»): после сборки ещё и
 кладёт плагин в ваш Steam. Steam при этом должен быть закрыт.
 """
-import base64, collections, hashlib, io, json, os, platform, re, shutil, subprocess, sys, time, zipfile
+import base64, collections, hashlib, io, json, os, platform, re, shutil, subprocess, sys, tempfile, time, zipfile
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 XLSX = os.path.join(ROOT, "steam_be_strings.xlsx")
@@ -47,12 +47,13 @@ INSTALLER_DIR = os.path.join(ROOT, "tools", "installer")
 DOCS_DIR = os.path.join(ROOT, "tools", "release")
 ISS_NAME = "SteamBE.iss"
 # Афіцыйны ўсталёўшчык Millennium, які наш усталёўшчык спампоўвае, калі Millennium няма (і для яго выдалення).
-# Пры кожнай зборцы бярэцца апошні выпуск, правяраюцца SHA-256 (з GitHub) і лічбавы подпіс; вынік
-# запісваецца ў tools\installer\millennium_pin.json і ўшываецца ў exe (адрас канкрэтнага выпуску + SHA-256).
+# Звычайная зборка выкарыстоўвае зафіксаваны URL і SHA-256. Для змены патрэбны --update-millennium.
 MILL_API = "https://api.github.com/repos/SteamClientHomebrew/Installer/releases/latest"
 MILL_EXE = "MillenniumInstaller-Windows.exe"
 MILL_URL_RE = r"^https://github\.com/SteamClientHomebrew/Installer/releases/download/[\w.\-]+/MillenniumInstaller-Windows\.exe$"
 MILL_PIN = os.path.join(INSTALLER_DIR, "millennium_pin.json")
+MILL_LIMIT = 64 << 20
+MILL_SUBJECT = "CN=SignPath Foundation, O=SignPath Foundation, L=Lewes, S=Delaware, C=US"
 CHANGELOG = os.path.join(ROOT, "github", "CHANGELOG.md")            # адкуль браць «Што новага» для выпуску
 RELEASE_TPL = os.path.join(DOCS_DIR, "github", "RELEASE.md.tpl")      # шаблон апісання выпуску на GitHub
 RELEASE_MANIFEST = os.path.join(BUILD, "release_manifest.json")       # з чаго сабраныя архівы (службовы файл)
@@ -68,7 +69,7 @@ VERIFY_PS1 = os.path.join(DOCS_DIR, "verify_release.ps1")
 CRYPTO_REQ = "cryptography>=42"
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)    # аднолькавая дата файлаў у архівах: той жа змест -> той жа архіў
 
-VERSION = "0.8.7"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
+VERSION = "0.8.8"   # версия плагина: попадает в плагин, имена архивов, установщик и инструкции
 UPDATE_ASSETS = ("latest.json", "latest.json.sig")
 PLUGIN_ID = "by.dzedahey.steam-be"          # не менять: по нему Millennium узнаёт плагин
 PLUGIN_NAME = "Steam па-беларуску by Dzed Ahey"
@@ -87,6 +88,7 @@ WEB_SHEETS = ["web_store_main", "web_store_loyalty", "web_store_ui", "web_store_
 REQUIRED_SHEETS = CLIENT_SHEETS + WEB_SHEETS + ["web_dict", "tags"]
 EXTRA_HASHES = os.path.join(ROOT, "tools", "client_extra_hashes.json")
 LAST_STATS = os.path.join(BUILD, "last_stats.json")
+COVERAGE = os.path.join(BUILD, "translation_coverage.json")
 OPENPYXL_REQ = "openpyxl>=3.1,<4"
 COMM_SSR_SHEETS = ["web_comm_ssr", "web_shared"]
 SSR_TPL_SHEETS = ["web_comm_workshop", "web_comm_ssr", "web_store_new", "web_comm_market_new", "web_comm_edit"]
@@ -246,6 +248,8 @@ def be_rows(book, sheet):
     """Строки листа с заполненным переводом: (ID, [en, ru, uk, pl], be)."""
     for r in book.get(sheet, [])[1:]:
         key, be = r[1], r[6]
+        if key in ("language", "#language") and sheet not in ("web_dict", "tags"):
+            continue  # Steam uses these values as locale identifiers.
         if not key or be is None or str(be).strip() == "":
             continue
         src = [x if isinstance(x, str) else ("" if x is None else str(x)) for x in r[2:6]]
@@ -526,6 +530,64 @@ def check_cycles(web, D, warnings):
         warnings.append("цикл перевода: " + f)
 
 
+def validate_scoped(groups):
+    """Check the full publisher input, including legacy banner variants."""
+    entries = {}
+    for scope, rows in groups.items():
+        for selector, kind, forms, target in rows:
+            # Split captions sometimes consume a suffix in the preceding fragment.
+            if not isinstance(forms, list) or not forms or not isinstance(target, str):
+                raise ValueError("scoped.json: пустое правило в " + scope)
+            for source in forms:
+                key = scope, selector, kind, source
+                if entries.setdefault(key, target) != target:
+                    raise ValueError("scoped.json: разные переводы одного оригинала в " + scope)
+    if len(groups) < 100 or len(entries) < 8962:
+        raise ValueError("scoped.json: нужен полный файл правил издателя (минимум 100 разделов и 8962 соответствия)")
+    required = {
+        "eyebrow": {"Cast your votes in the 2026", "Проголосуйте на", "Oddaj swoje głosy na",
+                    "Проголосуйте на 2026", "Проголосуйте на нагородах Steam", "Oddaj swoje głosy na 2026"},
+        "title": {"Steam Awards", "премии Steam 2026 года", "нагородах Steam", "Nagrody Steam 2026",
+                  "премии Steam", "Нагороди Steam", "Nagrody Steam"},
+        "button": {"Vote now", "Голосовать", "Голосуйте", "Голосувати", "Głosuj teraz"},
+    }
+    for field, expected in required.items():
+        found = {text for group, sel, kind, text in entries if group == "home" and kind == "text"
+                 and "steamawards2026/" in sel and sel.endswith(".home_seasonal_banner_" + field)}
+        if expected - found:
+            raise ValueError("scoped.json: пропущены строки баннера Steam Awards в " + field)
+
+
+def translation_coverage(book, groups):
+    """Local publisher baseline. Wording in the Belarusian column can be edited freely."""
+    result = collections.defaultdict(set)
+    for sheet in book:
+        if sheet not in CLIENT_SHEETS and not sheet.startswith("web_") and sheet != "tags":
+            continue
+        for key, forms, _ in be_rows(book, sheet):
+            for lang, source in zip(("en", "ru", "uk", "pl"), forms):
+                if source:
+                    result[sheet + "/" + lang].add(hashlib.sha256(dump([key, source]).encode()).hexdigest())
+    for scope, rows in groups.items():
+        for selector, kind, forms, _ in rows:
+            for source in forms:
+                entry = dump([selector, kind, source])
+                result["page/" + scope].add(hashlib.sha256(entry.encode()).hexdigest())
+    return {k: sorted(v) for k, v in sorted(result.items())}
+
+
+def check_coverage(previous, current):
+    missing = []
+    for group, sources in previous.items():
+        count = len(set(sources).difference(current.get(group, [])))
+        if count:
+            missing.append("%s (-%d)" % (group, count))
+    if missing:
+        raise ValueError("Потеряны варианты оригиналов: %s. Проверьте исходные строки, язык и селекторы. "
+                         "При намеренном удалении после сверки сохраните прежний translation_coverage.json "
+                         "под другим именем и повторите сборку." % ", ".join(missing))
+
+
 def generate(book, problems, warnings):
     """Пишет все файлы перевода в папку plugin. Возвращает статистику."""
     stats = {}
@@ -540,7 +602,7 @@ def generate(book, problems, warnings):
                         % (key, be1, s1, be2, s2))
     check_cycles(web, D, warnings)
     stats["клиент Steam"] = len(P)
-    stats["магазин и сообщество"] = len(web) - 1 + len(P2)
+    stats["магазин и сообщество"] = len(web) + len(P2)
     stats["словарь старых страниц"] = sum(len(v) for v in D.values())
     stats["метки игр"] = len(T)
 
@@ -777,11 +839,22 @@ def find_iscc():
     return None
 
 
-def add_docs(zf, kind):
-    """Кладёт в архив инструкции (BE и RU) с подставленным номером версии и меткой автора."""
+DOC_NAMES = ("Інструкцыя.txt", "Инструкция.txt")
+
+
+def doc_path(kind, name):
     folder = os.path.join(DOCS_DIR, kind)
-    for name in sorted(os.listdir(folder)):
-        with io.open(os.path.join(folder, name), encoding="utf-8-sig", newline="") as fh:
+    path = os.path.join(folder, name)
+    if (not os.path.isfile(path) or any(os.path.islink(p) or
+            (getattr(os.lstat(p), "st_file_attributes", 0) & 0x400) for p in (folder, path))):
+        raise ValueError("Праверце файл інструкцыі " + kind + "/" + name)
+    return path
+
+
+def add_docs(zf, kind):
+    """У архіў ідуць толькі дзве інструкцыі. Чарнавікі з той жа папкі не публікуем."""
+    for name in DOC_NAMES:
+        with io.open(doc_path(kind, name), encoding="utf-8-sig", newline="") as fh:
             text = fh.read().replace("{VERSION}", VERSION)
         zput(zf, name, ("﻿" + text).encode("utf-8"))
 
@@ -806,14 +879,21 @@ def release_inputs(star):
     """Адбіткі ўсяго, з чаго робяцца архівы. Калі нічога не змянілася — архівы не перараблялем."""
     d = {"version": VERSION, "star": sha256_file(star)}
     for kind in ("manual", "installer"):
-        folder = os.path.join(DOCS_DIR, kind)
-        for name in sorted(os.listdir(folder)):
-            d["docs/%s/%s" % (kind, name)] = sha256_file(os.path.join(folder, name))
+        for name in DOC_NAMES:
+            d["docs/%s/%s" % (kind, name)] = sha256_file(doc_path(kind, name))
     for name in sorted(os.listdir(INSTALLER_DIR)):
         fp = os.path.join(INSTALLER_DIR, name)
         if os.path.isfile(fp):
             d["installer/" + name] = sha256_file(fp)
     return d
+
+
+def check_archive(path, payload, expected_hash):
+    with zipfile.ZipFile(path) as zf:
+        if sorted(zf.namelist()) != sorted((payload, *DOC_NAMES)):
+            raise ValueError("Нечаканы склад архіва " + os.path.basename(path))
+        if zf.testzip() is not None or hashlib.sha256(zf.read(payload)).hexdigest() != expected_hash:
+            raise ValueError("Пашкоджаны архіў " + os.path.basename(path))
 
 
 def release_files(folder):
@@ -879,39 +959,44 @@ def sync_google():
     say("Архівы для Google Дыска: build\\google_drive (тыя ж файлы, што і на GitHub).")
 
 
+def valid_mill_signature(value):
+    return isinstance(value, str) and re.fullmatch(
+        re.escape("Valid|" + MILL_SUBJECT + "|") + r"[A-Fa-f0-9]{40}", value) is not None
+
+
 def check_authenticode(path):
-    """(сапраўдны подпіс і SignPath, апісанне) — праз PowerShell; шлях перадаецца аргументам скрыпта."""
+    """Шлях перадаецца як даныя. PowerShell і яго модулі бяром з Windows."""
     if platform.system().lower() != "windows":
         return None, "подпіс не правяраецца не ў Windows"
-    script = os.path.join(BUILD, "check_sig.ps1")
-    with io.open(script, "w", encoding="utf-8-sig") as fh:
-        fh.write("param([string]$Path)\n$s = Get-AuthenticodeSignature -LiteralPath $Path\n"
-                 "Write-Output ($s.Status.ToString() + '|' + $s.SignerCertificate.Subject + '|' + $s.SignerCertificate.Thumbprint)\n")
-    try:
-        out = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", script, path],
-                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120).stdout.decode("utf-8", "replace").strip()
-    finally:
-        try:
-            os.remove(script)
-        except OSError:
-            pass
-    parts = out.splitlines()[-1].split("|") if out else []
-    ok = len(parts) == 3 and parts[0] == "Valid" and "SignPath" in parts[1]
-    return ok, out
+    ps = os.path.join(os.environ["SystemRoot"], "System32", "WindowsPowerShell", "v1.0", "powershell.exe")
+    script = ("$ErrorActionPreference='Stop'; $env:PSModulePath=$PSHOME+'\\Modules'; "
+              "$s = Get-AuthenticodeSignature -LiteralPath $env:STEAMBE_CHECK_FILE; "
+              "[Console]::WriteLine($s.Status.ToString()+'|'+$s.SignerCertificate.Subject+'|'+$s.SignerCertificate.Thumbprint)")
+    proc = subprocess.run([ps, "-NoProfile", "-NonInteractive", "-Command", script],
+                          env=dict(os.environ, STEAMBE_CHECK_FILE=os.path.abspath(path)),
+                          cwd=os.path.dirname(ps), capture_output=True, timeout=120)
+    out = proc.stdout.decode("utf-8", "replace").rstrip("\r\n")
+    return proc.returncode == 0 and valid_mill_signature(out), out
 
 
 def pin_ok(pin):
     """Ці можна браць зафіксаваны ўсталёўшчык: правільны адрас, SHA-256 і пазнака праверкі подпісу ў Windows."""
-    return (isinstance(pin, dict) and re.match(MILL_URL_RE, str(pin.get("url", ""))) is not None
-            and re.fullmatch(r"[0-9a-f]{64}", str(pin.get("sha256", ""))) is not None
-            and str(pin.get("signature", "")).startswith("Valid|") and bool(pin.get("checked")))
+    if not isinstance(pin, dict) or not isinstance(pin.get("url"), str) or not re.fullmatch(MILL_URL_RE, pin["url"]):
+        return False
+    return (pin["url"].split("/")[-2] == pin.get("version")
+            and pin["version"] not in (".", "..")
+            and type(pin.get("size")) is int and 0 < pin["size"] <= MILL_LIMIT
+            and isinstance(pin.get("sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", pin["sha256"]) is not None
+            and valid_mill_signature(pin.get("signature"))
+            and isinstance(pin.get("checked"), str) and bool(pin["checked"].strip()))
 
 
 def millennium_pin():
     """Звычайная зборка: толькі ЧЫТАЕ tools\\installer\\millennium_pin.json і нічога ў ім не мяняе.
     Новую версію Millennium аўтар бярэ асобна: «Обновить Millennium в установщике.bat» (--update-millennium)."""
     try:
-        pin = json.load(io.open(MILL_PIN, encoding="utf-8"))
+        with io.open(MILL_PIN, encoding="utf-8") as fh:
+            pin = json.load(fh)
     except Exception as e:
         say("  ОШИБКА: не удалось прочитать %s (%s)." % (MILL_PIN, e))
         return None
@@ -940,7 +1025,8 @@ def update_millennium_pin():
         say("ОШИБКА: обновлять Millennium в установщике можно только в Windows (нужна проверка подписи).")
         return 2
     try:
-        old = json.load(io.open(MILL_PIN, encoding="utf-8"))
+        with io.open(MILL_PIN, encoding="utf-8") as fh:
+            old = json.load(fh)
     except Exception:
         old = {}
     try:
@@ -948,23 +1034,25 @@ def update_millennium_pin():
         rel = json.load(urllib.request.urlopen(req, timeout=30))
         asset = next(a for a in rel.get("assets", []) if a.get("name") == MILL_EXE)
         url, digest = asset["browser_download_url"], str(asset.get("digest") or "")
-        if not re.match(MILL_URL_RE, url):
+        if not re.fullmatch(MILL_URL_RE, url) or url.split("/")[-2] != rel.get("tag_name"):
             raise ValueError("нечаканы адрас файла: " + url)
         if not digest.startswith("sha256:"):
             raise ValueError("GitHub не паведаміў SHA-256 файла")
         req = urllib.request.Request(url, headers={"User-Agent": "steam-be-build"})
-        data = urllib.request.urlopen(req, timeout=300).read(64 << 20)
+        with urllib.request.urlopen(req, timeout=300) as response:
+            data = response.read(MILL_LIMIT + 1)
+        if not 0 < len(data) <= MILL_LIMIT or len(data) != asset.get("size"):
+            raise ValueError("нечаканы памер усталёўшчыка")
         sha = hashlib.sha256(data).hexdigest()
         if digest != "sha256:" + sha:
             raise ValueError("SHA-256 спампаванага файла не супадае з паказаным на GitHub")
-        os.makedirs(BUILD, exist_ok=True)
-        tmp = os.path.join(BUILD, MILL_EXE)
-        with open(tmp, "wb") as fh:
-            fh.write(data)
-        try:
+        with tempfile.TemporaryDirectory(prefix="steambe-mill-") as folder:
+            tmp = os.path.join(folder, MILL_EXE)
+            with open(tmp, "xb") as fh:
+                fh.write(data)
             sig_ok, sig = check_authenticode(tmp)
-        finally:
-            os.remove(tmp)
+            if sha256_file(tmp) != sha:
+                raise ValueError("файл змяніўся падчас праверкі подпісу")
         if sig_ok is not True:               # None (не праверана) — таксама адмова
             raise ValueError("лічбавы подпіс не пацверджаны: " + str(sig))
     except Exception as e:
@@ -993,8 +1081,16 @@ def update_millennium_pin():
     pin = {"version": rel.get("tag_name", ""), "url": url, "sha256": sha, "size": len(data),
            "signature": sig.splitlines()[-1], "published": rel.get("published_at", ""),
            "checked": time.strftime("%Y-%m-%d") + " Windows Authenticode + подтверждение автора"}
-    with io.open(MILL_PIN, "w", encoding="utf-8", newline="\n") as fh:
-        json.dump(pin, fh, ensure_ascii=False, indent=1)
+    if not pin_ok(pin):
+        say("Памылка праверкі запісу Millennium. Папярэдні файл захаваны.")
+        return 2
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(MILL_PIN)) as folder:
+        staging = os.path.join(folder, "millennium_pin.json")
+        with open(staging, "x", encoding="utf-8", newline="\n") as fh:
+            json.dump(pin, fh, ensure_ascii=False, indent=1)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(staging, MILL_PIN)
     say("Готово: установщик Millennium %s зафиксирован. Следующая сборка exe возьмёт его." % pin["version"])
     return 0
 
@@ -1005,7 +1101,8 @@ def make_release(star):
     migrate_layout()
     say()
     say("Проверяю официальный установщик Millennium (для exe)...")
-    if not millennium_pin():
+    pin = millennium_pin()
+    if not pin:
         say("  Архивы НЕ собраны: без проверенного установщика Millennium exe собирать нельзя.")
         return 2
     inputs = release_inputs(star)
@@ -1016,6 +1113,16 @@ def make_release(star):
     have = all(os.path.isfile(os.path.join(RELEASE, BASE_NAME + suf))
                for suf in ("_uruchnuyu.zip", "_ustalyoushchyk.zip"))
     if have and old.get("inputs") == inputs:
+        try:
+            for suffix, payload in (("_uruchnuyu.zip", STAR_NAME), ("_ustalyoushchyk.zip", BASE_NAME + ".exe")):
+                name = BASE_NAME + suffix
+                path = os.path.join(RELEASE, name)
+                if sha256_file(path) != old["files"][name]:
+                    raise ValueError("Змяніўся архіў " + name)
+                check_archive(path, payload, inputs["star"] if payload == STAR_NAME else old["files"][payload])
+        except (KeyError, OSError, ValueError, zipfile.BadZipFile) as exc:
+            say("Праверце захаваныя архівы перад публікацыяй (%s)." % exc)
+            return 2
         say()
         say("Архивы версии %s не изменились (тот же плагин, инструкции и установщик) — оставляю прежние" % VERSION)
         say("в build\\github, их контрольные суммы те же.")
@@ -1037,8 +1144,12 @@ def make_release(star):
         shutil.rmtree(tmp)
     os.makedirs(tmp)
     try:
-        code = _make_release(star, tmp)
+        code = _make_release(star, tmp, pin)
         if code == 0:
+            if (set(os.listdir(tmp)) != {BASE_NAME + "_uruchnuyu.zip", BASE_NAME + "_ustalyoushchyk.zip"}
+                    or inputs != release_inputs(star)):
+                say("Падчас зборкі змяніліся файлы. Праверце папкі перад паўторнай спробай.")
+                return 2
             os.makedirs(RELEASE, exist_ok=True)
             archive_previous(old.get("inputs", {}).get("version"))
             for name in os.listdir(RELEASE):          # прежние архивы — только теперь
@@ -1070,7 +1181,7 @@ def make_release(star):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _make_release(star, out):
+def _make_release(star, out, pin):
     say()
     say("Упаковка для раздачи (версия %s)..." % VERSION)
 
@@ -1090,13 +1201,15 @@ def _make_release(star, out):
         return 1
     exe = os.path.join(out, BASE_NAME + ".exe")
     say("  собираю установщик (Inno Setup)...")
-    pin = json.load(io.open(MILL_PIN, encoding="utf-8"))
-    if not pin_ok(pin):
+    with io.open(MILL_PIN, encoding="utf-8") as fh:
+        current = json.load(fh)
+    if current != pin or not pin_ok(pin):
         say("  ОШИБКА: millennium_pin.json изменился во время сборки или не проверен.")
         return 2
     res = subprocess.run([iscc, "/Q", "/DAppVersion=" + VERSION, "/DStarFile=" + star,
                           "/DOutDir=" + out, "/DOutName=" + BASE_NAME,
                           "/DMillUrl=" + pin["url"], "/DMillSha256=" + pin["sha256"],
+                          "/DMillThumbprint=" + pin["signature"].split("|")[-1], "/DMillSize=" + str(pin["size"]),
                           os.path.join(INSTALLER_DIR, ISS_NAME)])
     if res.returncode != 0 or not os.path.isfile(exe):
         say("  ОШИБКА: Inno Setup не смог собрать установщик (код %s). Текст ошибки — выше." % res.returncode)
@@ -1106,12 +1219,9 @@ def _make_release(star, out):
         with open(exe, "rb") as fh:
             zput(zf, os.path.basename(exe), fh.read())
         add_docs(zf, "installer")
+    check_archive(manual, STAR_NAME, sha256_file(star))
+    check_archive(inst, os.path.basename(exe), sha256_file(exe))
     os.remove(exe)
-    for z in (manual, inst):                  # проверка архивов: читаются, CRC сходится
-        with zipfile.ZipFile(z) as zf:
-            if zf.testzip() is not None:
-                say("  ОШИБКА: архив %s повреждён" % os.path.basename(z))
-                return 2
     say("  готово: " + os.path.basename(inst))
     return 0
 
@@ -1454,6 +1564,12 @@ def main():
         return 2
     install = "--install" in sys.argv
     sign = "--sign" in sys.argv
+    nix_after = next((arg.split("=", 1)[1] for arg in sys.argv if arg.startswith("--nix-after=")), None)
+    if nix_after is not None and (not sign or "--test-channel" in sys.argv or release_tag() != "v" + VERSION
+                                  or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", nix_after)
+                                  or len(nix_after) > 20 or tuple(map(int, nix_after.split("."))) >= tuple(map(int, VERSION.split(".")))):
+        say("Для Nix патрэбны падпісаны стабільны выпуск і --nix-after=X.Y.Z з папярэдняй версіяй.")
+        return 2
     if sign and release_tag() not in ("v" + VERSION, "test"):
         say("ОШИБКА: допустимые теги выпуска: v%s и test." % VERSION)
         return 2
@@ -1493,6 +1609,13 @@ def main():
     problems, warnings = [], []
     say("Собираю файлы перевода...")
     try:
+        with io.open(os.path.join(PLUGIN, "webview", "scoped.json"), encoding="utf-8-sig") as fh:
+            groups = json.load(fh)
+        validate_scoped(groups)
+        coverage = translation_coverage(book, groups)
+        if os.path.exists(COVERAGE):
+            with io.open(COVERAGE, encoding="utf-8") as fh:
+                check_coverage(json.load(fh), coverage)
         stats = generate(book, problems, warnings)
     except Exception as e:
         say("ОШИБКА при сборке файлов перевода: %s" % e)
@@ -1535,12 +1658,27 @@ def main():
     star = promote_plugin(star)
     with io.open(LAST_STATS, "w", encoding="utf-8") as fh:
         json.dump(stats, fh, ensure_ascii=False)
+    with tempfile.NamedTemporaryFile(mode="w", dir=BUILD, encoding="utf-8", delete=False) as fh:
+        json.dump(coverage, fh, separators=(",", ":"))
+    os.replace(fh.name, COVERAGE)
     say("Плагин: %s (%d КБ)" % (star, os.path.getsize(star) // 1024))
     say()
     say("Ошибок нет.")
-    code = make_release(star)
+    try:
+        code = make_release(star)
+    except (ValueError, OSError, zipfile.BadZipFile) as exc:
+        say("Памылка падрыхтоўкі архіваў (%s)." % exc)
+        return 2
     if sign and code == 0:
         code = sign_release(star)
+    if code == 0 and nix_after is not None:
+        out = os.path.join(BUILD, "nix", "v" + VERSION)
+        code = subprocess.run([sys.executable, os.path.join(DOCS_DIR, "verify_plugin.py"), RELEASE,
+                               "--version", VERSION, "--prepare-nix", out, "--previous", nix_after]).returncode
+        if code:
+            say("Падрыхтоўка маніфеста Nix не ўдалася. Праверце выпуск перад публікацыяй.")
+            return code
+        say("Файлы Nix для праверкі перад публікацыяй — " + out)
     if install:
         say()
         code = install_to_my_steam(star) or code

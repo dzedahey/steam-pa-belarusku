@@ -80,6 +80,17 @@ local STAR      = PLUGIN_ID .. ".star"
 local REPO      = "https://github.com/dzedahey/steam-pa-belarusku"
 local MAX_JSON, MAX_SIG, MAX_STAR = 16384, 1024, 20 * 1024 * 1024
 
+-- Запіс дазволены толькі ў Windows. Wine з Windows-кліентам мае свае шляхі.
+-- Платформу вызначае бэкенд, нават калі старонка паведамляе іншы User-Agent.
+local WINDOWS = (CRYPTO_OK and ffi.os == "Windows")
+    or (not CRYPTO_OK and package and package.config and package.config:sub(1, 1) == "\\")
+local function windows_profile()
+    if not WINDOWS or type(utils) ~= "table" or type(fs) ~= "table" then return false end
+    local ok, base = pcall(utils.getenv, "LOCALAPPDATA")
+    return ok and type(base) == "string" and base ~= ""
+end
+local MANUAL_ONLY = not windows_profile()
+CRYPTO_OK = CRYPTO_OK and not MANUAL_ONLY
 local bcrypt
 if CRYPTO_OK then CRYPTO_OK = pcall(ffi.cdef, [[
 typedef long BE_NTSTATUS;
@@ -143,6 +154,7 @@ local function vcmp(x, y)
 end
 
 local function data_dir()
+    if MANUAL_ONLY then error("manual updates only") end
     local base = utils.getenv("LOCALAPPDATA") or ""
     if base == "" then error("LOCALAPPDATA is not set") end   -- no writes to a guessed folder
     local d = base .. "/SteamBE"
@@ -152,7 +164,9 @@ local function data_dir()
 end
 local function log(msg)
     local okd, ts = pcall(function() return os.date("%Y-%m-%d %H:%M:%S ") end)
-    pcall(utils.append_file, data_dir() .. "/update.log", (okd and ts or "") .. msg .. "\n")
+    if not MANUAL_ONLY then
+        pcall(function() utils.append_file(data_dir() .. "/update.log", (okd and ts or "") .. msg .. "\n") end)
+    end
 end
 
 -- надзейны запіс файла: часовы файл -> параўнанне прачытанага -> rename -> параўнанне
@@ -243,7 +257,7 @@ local function manifest_fields(text)
     end
     local f = {
         id = one('"id"%s*:%s*"([^"]*)"'), version = one('"version"%s*:%s*"([^"]*)"'),
-        sha = one('"sha256"%s*:%s*"([^"]*)"'), size = tonumber(one('"size"%s*:%s*(%d+)')),
+        sha = one('"sha256"%s*:%s*"([^"]*)"'), size = tonumber(one('"size"%s*:%s*(%d+)%s*[,}]')),
         url = one('"url"%s*:%s*"([^"]*)"'),
     }
     if f.id ~= PLUGIN_ID or not vparse(f.version) or not f.sha or #f.sha ~= 64 or not f.sha:match("^%x+$")
@@ -323,13 +337,20 @@ local function get_small(url, limit)
 end
 
 local function update(manual, channel)
+    if MANUAL_ONLY and not manual then return "OFF" end
     if not manual and type(utils) == "table" and settings_read().autoupdate == "0" then return "OFF" end
     local base = REPO .. "/releases/latest/download/"
-    local test = TEST_CHAN and channel == "test"
+    local test = not MANUAL_ONLY and TEST_CHAN and channel == "test"
     if test then base = REPO .. "/releases/download/test/" end
     if type(http) ~= "table" or type(http.get) ~= "function" then return "ERR_NOSUPPORT" end
     local text, err = get_small(base .. "latest.json", MAX_JSON)
     if not text then return "ERR_NET " .. err end
+    if MANUAL_ONLY then
+        -- Толькі даведка пра стабільную версію. Нічога не спампоўваем па адрасе з JSON.
+        local f = manifest_fields(text)
+        if not f or f.url ~= REPO .. "/releases/download/v" .. f.version .. "/" .. STAR then return "ERR_FORMAT" end
+        return "INFO " .. f.version
+    end
     if not CRYPTO_OK or PUBKEY == "" or type(http.download) ~= "function"
         or type(utils) ~= "table" or type(fs) ~= "table" then
         -- Рэжым апавяшчэння без усталявання, калі праверыць подпіс няма чым.
@@ -439,6 +460,7 @@ end
 ---@ffi
 ---@return string
 function be_state()
+    if MANUAL_ONLY then return "version=" .. VERSION .. ";manual=1;nosupport=1;auto=0;test=false" end
     local ok, r = pcall(function()
         if not CRYPTO_OK or type(utils) ~= "table" or type(fs) ~= "table" then
             return "version=" .. VERSION .. ";nosupport=1;test=" .. tostring(TEST_CHAN)
@@ -467,6 +489,7 @@ end
 ---@param on boolean
 ---@return string
 function be_set_auto(on)
+    if MANUAL_ONLY then return "ERR_NOSUPPORT" end
     local ok, r = pcall(function()
         if type(utils) ~= "table" or type(fs) ~= "table" then return "ERR_NOSUPPORT" end
         return write_exact(data_dir() .. "/settings.txt", "autoupdate=" .. (on == true and "1" or "0") .. "\n") and "OK" or "ERR_WRITE"
@@ -481,6 +504,7 @@ end
 ---@ffi
 ---@return string
 function be_rollback()
+    if MANUAL_ONLY then return "ERR_NOSUPPORT" end
     if busy then return "BUSY" end
     busy = true
     local ok, r = pcall(function()
