@@ -1,11 +1,11 @@
 {
- "date": "2026-12-17",
+ "date": "2026-12-22",
  "id": "by.dzedahey.steam-be",
- "notes": "https://github.com/dzedahey/steam-pa-belarusku/releases/tag/v0.8.7",
+ "notes": "https://github.com/dzedahey/steam-pa-belarusku/releases/tag/v0.8.8",
  "star": {
-  "sha256": "4d268b9c555d90051156f1b5c0314543f80ff3a745eacb89739d0f0d5c2e709e",
-  "size": 8491078,
-  "url": "https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.7/by.dzedahey.steam-be.star"
+  "sha256": "95646fda4706d32e62aae71d01fb8b2fb97e563eb5f6ff63f96e2499c413eb3d",
+  "size": 8496213,
+  "url": "https://github.com/dzedahey/steam-pa-belarusku/releases/download/v0.8.8/by.dzedahey.steam-be.star"
  },
- "version": "0.8.7"
+ "version": "0.8.8"
 }
