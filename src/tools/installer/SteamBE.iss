@@ -14,15 +14,15 @@
 ;    - запамінае выбар аўтаабнаўлення (%LOCALAPPDATA%\SteamBE\settings.txt карыстальніка);
 ;    - пры выдаленні па жаданні запускае ўсталёўшчык Millennium для яго выдалення.
 ;    - кладзе файл плагіна ў <Millennium>\plugins;
-;    - уключае плагін у наладах Millennium (config\config.json,
-;      спіс enabledPlugins; старая копія налад - config.json.bak-steam-be);
+;    - пры першай усталёўцы дадае плагін у plugins.enabledPlugins з рэзервовай копіяй;
+;    - пры абнаўленні пакідае стан плагіна ў Millennium без змен;
 ;    - пры выдаленні сцірае файл плагіна.
 ;  Steam падчас усталявання павінен быць закрыты: ён перазапісвае налады
 ;  Millennium пры выхадзе.
 ; ===========================================================================
 
 #ifndef AppVersion
-  #define AppVersion "0.6.1"
+  #define AppVersion "0.8.8"
 #endif
 #ifndef StarFile
   #define StarFile SourcePath + "..\..\build\plugin\by.dzedahey.steam-be.star"
@@ -37,17 +37,21 @@
 #define AppName      "Steam па-беларуску by Dzed Ahey"
 #define AppPublisher "Dzed Ahey"
 #define PluginId     "by.dzedahey.steam-be"
+#define SettingsHash GetSHA256OfFile(SourcePath + "settings.ps1")
 
-; Зафіксаваны афіцыйны ўсталёўшчык Millennium (адрас канкрэтнага выпуску + SHA-256).
-; Сборшчык (build_plugin.py) кожны раз бярэ апошні выпуск SteamClientHomebrew/Installer, правярае
-; SHA-256 і лічбавы подпіс і перадае іх сюды; значэнні ніжэй — толькі для ручной зборкі.
+; Зборшчык чытае millennium_pin.json. Абнаўленне фіксаванай версіі патрабуе асобнага пацвярджэння.
 #ifndef MillUrl
   #define MillUrl "https://github.com/SteamClientHomebrew/Installer/releases/download/v1.12.1/MillenniumInstaller-Windows.exe"
 #endif
 #ifndef MillSha256
   #define MillSha256 "1a3baf49f20c321bdcc9421f5b7aab8c1e8a33792c93086463d148b502c1be3d"
 #endif
-
+#ifndef MillThumbprint
+  #define MillThumbprint "CA42C95372DD0D8A4213149D300CD750CDCD8572"
+#endif
+#ifndef MillSize
+  #define MillSize "3512688"
+#endif
 #if !FileExists(StarFile)
   #error Не знойдзены build\plugin\by.dzedahey.steam-be.star. Спачатку запусці «Собрать плагин.bat».
 #endif
@@ -70,9 +74,13 @@ AppendDefaultDirName=no
 DirExistsWarning=no
 UsePreviousAppDir=yes
 DisableProgramGroupPage=yes
-; Правы адміністратара: Steam звычайна стаіць у Program Files, куды без іх нельга нічога пакласці.
-; Усталёўшчык піша толькі файл плагіна і config.json Millennium — больш нічога ў сістэме не мяняе.
-PrivilegesRequired=admin
+; Звычайны запуск без павышэння правоў. Для абароненай папкі можна выбраць усталяванне для ўсіх.
+PrivilegesRequired=lowest
+PrivilegesRequiredOverridesAllowed=dialog
+UsePreviousPrivileges=yes
+DisableDirPage=no
+; Стары журнал утрымлівае каманду рэкурсіўнага выдалення be_dump.
+UninstallLogMode=overwrite
 UninstallFilesDir={app}\_pa-belarusku-steam
 UninstallDisplayName={#AppName}
 WizardStyle=modern
@@ -115,16 +123,12 @@ be.AutoUpdateTask=Аўтаматычна абнаўляць пераклад (з
 ru.AutoUpdateTask=Автоматически обновлять перевод (с проверкой подписи автора; изменить можно потом в настройках плагина)
 be.UnAskMillTitle=Выдаліць таксама Millennium?
 be.UnAskMill=Пераклад выдалены. Millennium — праграма, праз якую працаваў пераклад, — пакуль застаецца на камп’ютары: ён можа быць патрэбны іншым плагінам і тэмам.%n%nКаб выдаліць і Millennium, трэба спампаваць з інтэрнэту яго афіцыйны ўсталёўшчык (github.com/SteamClientHomebrew/Installer). Гэта будзе зроблена аўтаматычна: файл захаваецца ў часовую папку, будуць правераны яго кантрольная сума і лічбавы подпіс, потым адкрыецца ўсталёўшчык Millennium — у ім выберыце выдаленне. Пасля гэтага спампаваны файл будзе выдалены.
-be.UnAskMillYes=Так, выдаліць і Millennium%nСпампаваць яго ўсталёўшчык у часовую папку і запусціць
-be.UnAskMillNo=Не, пакінуць Millennium
 be.UnMillRun=Зараз адкрыецца ўсталёўшчык Millennium. Выберыце ў ім выдаленне і прайдзіце крокі. Пасля яго закрыцця спампаваны файл будзе выдалены.
 be.UnMillDownloadFail=Не ўдалося спампаваць усталёўшчык Millennium, Millennium застаўся на камп’ютары.%n%nКаб выдаліць яго, спампуйце ўсталёўшчык з https://steambrew.app, запусціце і выберыце выдаленне.
 be.UnMillBadSig=Спампаваны ўсталёўшчык Millennium не прайшоў праверку (кантрольная сума або лічбавы подпіс), таму ён НЕ запушчаны і выдалены. Millennium застаўся на камп’ютары.%n%nКаб выдаліць яго, спампуйце ўсталёўшчык з https://steambrew.app і выберыце выдаленне.
 be.UnMillStill=Millennium усё яшчэ ўсталяваны. Каб выдаліць яго, запусціце ўсталёўшчык Millennium з https://steambrew.app і выберыце выдаленне.
 ru.UnAskMillTitle=Удалить также Millennium?
 ru.UnAskMill=Перевод удалён. Millennium — программа, через которую работал перевод, — пока остаётся на компьютере: он может быть нужен другим плагинам и темам.%n%nЧтобы удалить и Millennium, нужно скачать из интернета его официальный установщик (github.com/SteamClientHomebrew/Installer). Это будет сделано автоматически: файл сохранится во временную папку, будут проверены его контрольная сумма и цифровая подпись, затем откроется установщик Millennium — в нём выберите удаление. После этого скачанный файл будет удалён.
-ru.UnAskMillYes=Да, удалить и Millennium%nСкачать его установщик во временную папку и запустить
-ru.UnAskMillNo=Нет, оставить Millennium
 ru.UnMillRun=Сейчас откроется установщик Millennium. Выберите в нём удаление и пройдите шаги. После его закрытия скачанный файл будет удалён.
 ru.UnMillDownloadFail=Не удалось скачать установщик Millennium, Millennium остался на компьютере.%n%nЧтобы удалить его, скачайте установщик с https://steambrew.app, запустите и выберите удаление.
 ru.UnMillBadSig=Скачанный установщик Millennium не прошёл проверку (контрольная сумма или цифровая подпись), поэтому он НЕ запущен и удалён. Millennium остался на компьютере.%n%nЧтобы удалить его, скачайте установщик с https://steambrew.app и выберите удаление.
@@ -141,34 +145,95 @@ be.EnableManually=Плагін усталяваны, але ўключыць я�
 ru.EnableManually=Плагин установлен, но включить его автоматически не удалось.%n%nЗапустите Steam, откройте настройки Millennium, раздел Plugins, и включите «{#AppName}».
 be.Done=Плагін «{#AppName}» усталяваны і ўключаны.%n%nЗапусціце Steam. Пераклад працуе, калі мова Steam - руская, украінская, англійская або польская (Steam → Налады → Інтэрфейс → Мова). Найлепш выбраць рускую.
 ru.Done=Плагин «{#AppName}» установлен и включён.%n%nЗапустите Steam. Перевод работает, если язык Steam - русский, украинский, английский или польский (Steam → Настройки → Интерфейс → Язык). Лучше всего выбрать русский.
-
+be.UnsafePath=Не ўдалося праверыць шлях да Steam або Millennium. Выберыце папку на лакальным дыску без сімвалічных спасылак і перанакіраванняў.
+ru.UnsafePath=Не удалось проверить путь к Steam или Millennium. Выберите папку на локальном диске без символических ссылок и перенаправлений.
+be.Preserved=Плагін абноўлены. Ранейшы стан плагіна ў Millennium захаваны.
+ru.Preserved=Плагин обновлён. Прежнее состояние плагина в Millennium сохранено.
+be.CheckSteamFail=Не ўдалося праверыць, ці закрыты Steam. Праверце даступнасць Windows PowerShell.
+ru.CheckSteamFail=Не удалось проверить, закрыт ли Steam. Проверьте доступность Windows PowerShell.
 [Tasks]
 Name: "autoupdate"; Description: "{cm:AutoUpdateTask}"
 
 [Files]
-Source: "{#StarFile}"; DestDir: "{code:PluginsDir}"; DestName: "{#PluginId}.star"; Flags: ignoreversion overwritereadonly
-
-[UninstallDelete]
-; дамп радкоў ранніх тэставых версій плагіна (0.5.x)
-Type: filesandordirs; Name: "{app}\millennium\be_dump"
-
+Source: "settings.ps1"; Flags: dontcopy
+Source: "{#StarFile}"; DestDir: "{code:PluginsDir}"; DestName: "{#PluginId}.star"; Flags: ignoreversion; BeforeInstall: CheckTarget
 [Code]
 const
   PLUGIN_ID = '{#PluginId}';
   // афіцыйны ўсталёўшчык Millennium (падпісаны праз SignPath)
   MILL_URL = '{#MillUrl}';
   MILL_SHA = '{#MillSha256}';
+  MILL_THUMBPRINT = '{#MillThumbprint}';
+  MILL_SIZE = '{#MillSize}';
   MILL_EXE = 'MillenniumInstaller-Windows.exe';
 
 var
   EnabledOK: Boolean;
   InstallMill: Boolean;
   AutoTaskInit: Boolean;
+  AutoReadable: Boolean;
   DownloadPage: TDownloadWizardPage;
+  TargetMill: String;
+  HadPlugin: Boolean;
+  SettingsScript: String;
+
+function WinAttributes(Name: String): LongWord;
+  external 'GetFileAttributesW@kernel32.dll stdcall';
+function WinDriveType(Root: String): LongWord;
+  external 'GetDriveTypeW@kernel32.dll stdcall';
+
+// FILE_ATTRIBUTE_REPARSE_POINT includes junctions. Only absent components
+// are allowed to fail the attribute check, never access denied.
+function SafePath(const Path: String; WantFile: Boolean): Boolean;
+var
+  P: String;
+  Attr, Err: LongWord;
+  I, Start: Integer;
+begin
+  Result := False;
+  if (Length(Path) < 4) or (Copy(Path, 2, 2) <> ':\') or
+     (Pos(':', Copy(Path, 3, Length(Path))) > 0) or (Pos('/', Path) > 0) or
+     (Pos('"', Path) > 0) or (WinDriveType(Copy(Path, 1, 3)) <> 3) then Exit;
+  Start := 4;
+  for I := 4 to Length(Path) + 1 do
+  begin
+    if (I <= Length(Path)) and (Path[I] <> '\') then Continue;
+    if (Start = I) or (Path[I - 1] = '.') or (Path[I - 1] = ' ') then Exit;
+    P := Copy(Path, 1, I - 1);
+    Attr := WinAttributes(P);
+    if Attr = $FFFFFFFF then
+    begin
+      Err := DLLGetLastError;
+      if (Err <> 2) and (Err <> 3) then Exit;
+    end
+    else if ((Attr and $400) <> 0) or
+            (((Attr and $10) = 0) <> (WantFile and (I > Length(Path)))) then Exit;
+    Start := I + 1;
+  end;
+  Result := True;
+end;
+
+function UserMode: Boolean;
+begin
+  Result := (not IsAdminInstallMode) and (not IsAdmin);
+end;
+
+function SafeMill(const Mill: String): Boolean;
+begin
+  Result := SafePath(Mill + '\plugins\' + PLUGIN_ID + '.star', True) and
+            SafePath(Mill + '\config\config.json', True);
+end;
+
+function SafeTarget(const App: String): Boolean;
+begin
+  Result := SafePath(App + '\_pa-belarusku-steam', False) and SafeMill(App + '\millennium');
+  if Result and UserMode then Result := SafeMill(ExpandConstant('{localappdata}\Millennium'));
+end;
 
 function IsSteamDir(const Dir: String): Boolean;
 begin
-  Result := (Dir <> '') and FileExists(AddBackslash(Dir) + 'steam.exe');
+  Result := SafePath(AddBackslash(Dir) + 'steam.exe', True) and
+            FileExists(AddBackslash(Dir) + 'steam.exe');
 end;
 
 function SlashesToBackslashes(S: String): String;
@@ -181,7 +246,7 @@ function FindSteamDir: String;
 var
   S: String;
 begin
-  if RegQueryStringValue(HKCU, 'Software\Valve\Steam', 'SteamPath', S) then
+  if UserMode and RegQueryStringValue(HKCU, 'Software\Valve\Steam', 'SteamPath', S) then
   begin
     S := SlashesToBackslashes(S);
     if IsSteamDir(S) then begin Result := S; Exit; end;
@@ -208,181 +273,33 @@ begin
             DirExists(AddBackslash(Dir) + 'millennium\lib');
 end;
 
-// Папка Millennium: звычайна <Steam>\millennium; у новых версіях можа быць %LOCALAPPDATA%\Millennium
+// Пры павышаных правах не карыстаемся HKCU і LocalAppData адміністратара.
 function MillDirFor(const Dir: String): String;
+var
+  Local: String;
 begin
   Result := AddBackslash(Dir) + 'millennium';
-  if MillInstalledIn(Dir) then Exit;
-  if DirExists(ExpandConstant('{localappdata}\Millennium')) then
-  begin
-    Result := ExpandConstant('{localappdata}\Millennium');
-    Exit;
-  end;
-  Result := AddBackslash(Dir) + 'millennium';
+  if (not UserMode) or MillInstalledIn(Dir) then Exit;
+  Local := ExpandConstant('{localappdata}\Millennium');
+  if DirExists(Local + '\bin') or DirExists(Local + '\lib') then Result := Local;
 end;
 
 function HasMillennium(const Dir: String): Boolean;
 begin
-  Result := MillInstalledIn(Dir) or DirExists(ExpandConstant('{localappdata}\Millennium\bin')) or
-            DirExists(ExpandConstant('{localappdata}\Millennium\lib'));
+  Result := MillInstalledIn(Dir) or (MillDirFor(Dir) <> AddBackslash(Dir) + 'millennium');
 end;
 
 function PluginsDir(Param: String): String;
 begin
-  Result := MillDirFor(WizardDirValue) + '\plugins';
+  if TargetMill <> '' then Result := TargetMill + '\plugins'
+  else Result := MillDirFor(WizardDirValue) + '\plugins';
 end;
-
-function SteamRunning: Boolean;
-var
-  Tmp, T: String;
-  S: AnsiString;
-  RC: Integer;
-begin
-  Result := False;
-  Tmp := ExpandConstant('{tmp}\steamcheck.txt');
-  if Exec(ExpandConstant('{cmd}'), '/C tasklist /FI "IMAGENAME eq steam.exe" /NH > "' + Tmp + '"',
-          '', SW_HIDE, ewWaitUntilTerminated, RC) then
-    if LoadStringFromFile(Tmp, S) then
-    begin
-      T := S;
-      Result := Pos('steam.exe', Lowercase(T)) > 0;
-    end;
-end;
-
-// Дадае плагін у спіс уключаных у наладах Millennium.
-// Шукаем менавіта масіў "enabledPlugins": [ ... ] і правяраем ID толькі ўнутры яго
-// (ID можа сустракацца і ў іншых частках файла — напрыклад, у наладах самога плагіна).
-// Запіс: копія налад -> новы файл побач -> праверка -> замена. Пры памылцы налады не чапаем.
-// Наступны не прабельны сімвал пачынаючы з пазіцыі I (або '' у канцы файла)
-function NextNonSpace(const S: AnsiString; I: Integer): String;
-begin
-  Result := '';
-  while I <= Length(S) do
-  begin
-    if (S[I] <> ' ') and (S[I] <> #9) and (S[I] <> #13) and (S[I] <> #10) then
-    begin
-      Result := S[I];
-      Exit;
-    end;
-    I := I + 1;
-  end;
-end;
-
-// Калі ў наладах яшчэ няма спіса "enabledPlugins" (свежы Millennium дадае яго толькі пасля першага
-// ўключанага плагіна) — дадаём яго ў "plugins" або, калі няма і "plugins", у корань налад.
-function AddEnabledList(var S: AnsiString): Boolean;
-var
-  P, Q: Integer;
-  Ins: String;
-begin
-  Result := False;
-  P := Pos('"plugins"', S);
-  if P > 0 then
-  begin
-    Q := P + Length('"plugins"');
-    while (Q <= Length(S)) and (S[Q] <> '{') do
-    begin
-      if (S[Q] <> ' ') and (S[Q] <> ':') and (S[Q] <> #9) and (S[Q] <> #13) and (S[Q] <> #10) then Exit;
-      Q := Q + 1;
-    end;
-    if Q > Length(S) then Exit;
-    Ins := '"enabledPlugins": ["' + PLUGIN_ID + '"]';
-  end
-  else
-  begin
-    Q := Pos('{', S);
-    if Q = 0 then Exit;
-    Ins := '"plugins": {"enabledPlugins": ["' + PLUGIN_ID + '"]}';
-  end;
-  if NextNonSpace(S, Q + 1) <> '}' then Ins := Ins + ',';
-  S := Copy(S, 1, Q) + Ins + Copy(S, Q + 1, Length(S) - Q);
-  Result := True;
-end;
-
-function EnableInConfig(const Mill: String): Boolean;
-var
-  Cfg, Bak, Tmp, C: String;
-  S, Arr, Ins, Chk: AnsiString;
-  P, Q, E, L: Integer;
-  InStr, Esc: Boolean;
-begin
-  Result := False;
-  Cfg := Mill + '\config\config.json';
-  Bak := Cfg + '.bak-steam-be';
-  Tmp := Cfg + '.tmp-steam-be';
-  if not FileExists(Cfg) then
-  begin
-    // свежаўсталяваны Millennium яшчэ не стварыў налады: кладзём мінімальныя (астатняе ён дапіша сам)
-    ForceDirectories(Mill + '\config');
-    Result := SaveStringToFile(Cfg, '{' + #13#10 + '  "plugins": {' + #13#10 + '    "enabledPlugins": [' + #13#10 +
-                               '      "' + PLUGIN_ID + '"' + #13#10 + '    ]' + #13#10 + '  }' + #13#10 + '}' + #13#10, False);
-    Exit;
-  end;
-  if not LoadStringFromFile(Cfg, S) then Exit;
-  P := Pos('"enabledPlugins"', S);
-  if P = 0 then
-  begin
-    if not AddEnabledList(S) then Exit;
-  end
-  else
-  begin
-    // пачатак масіва: першы '[' пасля ключа (паміж імі могуць быць толькі прабелы і ':')
-    Q := P + Length('"enabledPlugins"');
-    while (Q <= Length(S)) and (Copy(S, Q, 1) <> '[') do
-    begin
-      C := Copy(S, Q, 1);
-      if (C <> ' ') and (C <> ':') and (C <> #9) and (C <> #13) and (C <> #10) then Exit;
-      Q := Q + 1;
-    end;
-    if Q > Length(S) then Exit;
-    // канец масіва: першы ']' па-за радкамі ў двукоссі
-    E := Q + 1; InStr := False; Esc := False;
-    while E <= Length(S) do
-    begin
-      C := Copy(S, E, 1);
-      if InStr then
-      begin
-        if Esc then Esc := False
-        else if C = '\' then Esc := True
-        else if C = '"' then InStr := False;
-      end
-      else if C = '"' then InStr := True
-      else if C = ']' then Break;
-      E := E + 1;
-    end;
-    if E > Length(S) then Exit;
-    Arr := Copy(S, Q + 1, E - Q - 1);
-    if Pos('"' + PLUGIN_ID + '"', Arr) > 0 then begin Result := True; Exit; end;
-    // масіў пусты (толькі прабелы)?
-    L := 1;
-    while (L <= Length(Arr)) and ((Copy(Arr, L, 1) = ' ') or (Copy(Arr, L, 1) = #9) or (Copy(Arr, L, 1) = #13) or (Copy(Arr, L, 1) = #10)) do
-      L := L + 1;
-    if L > Length(Arr) then
-      Ins := '"' + PLUGIN_ID + '"'
-    else
-      Ins := '"' + PLUGIN_ID + '",';
-    S := Copy(S, 1, Q) + Ins + Copy(S, Q + 1, Length(S) - Q);
-  end;
-  // 1) рэзервовая копія; не атрымалася — нічога не мяняем
-  if not CopyFile(Cfg, Bak, False) then Exit;
-  // 2) новы файл побач і праверка, што ён запісаўся цалкам
-  if not SaveStringToFile(Tmp, S, False) then begin DeleteFile(Tmp); Exit; end;
-  if not LoadStringFromFile(Tmp, Chk) then begin DeleteFile(Tmp); Exit; end;
-  if Chk <> S then begin DeleteFile(Tmp); Exit; end;
-  // 3) замена старога файла новым; калі не выйшла — аднаўляем з копіі
-  if not DeleteFile(Cfg) then begin DeleteFile(Tmp); Exit; end;
-  if RenameFile(Tmp, Cfg) then
-    Result := True
-  else
-    CopyFile(Bak, Cfg, False);
-end;
-
 // ---- PowerShell без падстаноўкі шляхоў у код ----
 // Скрыпты фіксаваныя і кладуцца ў {tmp}; шляхі і хешы перадаюцца ім АРГУМЕНТАМІ ў двукоссі
 // (у шляхах Windows двукоссяў не бывае), таму апостраф або іншыя сімвалы ў шляху не становяцца кодам.
 function PowerShellExe: String;
 begin
-  Result := ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe');
+  Result := ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe');
 end;
 
 // Запускае фіксаваны скрыпт Body з аргументамі Args. Вяртае код выхаду або -1, калі не запусціўся.
@@ -394,8 +311,8 @@ begin
   Result := -1;
   Script := ExpandConstant('{tmp}\') + Name;
   if not SaveStringToFile(Script, Body, False) then Exit;
-  if Exec(PowerShellExe, '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + Script + '" ' + Args,
-          '', SW_HIDE, ewWaitUntilTerminated, RC) then
+  if Exec(PowerShellExe, '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' + Script + '" ' + Args,
+          ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, RC) then
     Result := RC;
   DeleteFile(Script);
 end;
@@ -405,15 +322,17 @@ end;
 function MillFileOK(const FileName: String): Boolean;
 begin
   Result := RunPSScript('steambe-check.ps1',
-    'param([string]$Path, [string]$Sha)' + #13#10 +
+    'param([string]$Path, [string]$Sha, [string]$Thumbprint, [int]$Size)' + #13#10 +
     '$ErrorActionPreference = ''Stop''' + #13#10 +
     'try {' + #13#10 +
-    '  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash.ToLower() -ne $Sha.ToLower()) { exit 2 }' + #13#10 +
+    '  $env:PSModulePath = $PSHOME + ''\Modules''' + #13#10 +
+    '  if ([IO.FileInfo]::new($Path).Length -ne $Size) { exit 2 }' + #13#10 +
+    '  if ((Get-FileHash -Algorithm SHA256 -LiteralPath $Path).Hash -ne $Sha) { exit 2 }' + #13#10 +
     '  $s = Get-AuthenticodeSignature -LiteralPath $Path' + #13#10 +
-    '  if ($s.Status -ne ''Valid'' -or $s.SignerCertificate.Subject -notmatch ''SignPath'') { exit 3 }' + #13#10 +
+    '  if ($s.Status -ne ''Valid'' -or $s.SignerCertificate.Thumbprint -ne $Thumbprint) { exit 3 }' + #13#10 +
     '  exit 0' + #13#10 +
     '} catch { exit 1 }' + #13#10,
-    '"' + FileName + '" "' + MILL_SHA + '"') = 0;
+    '"' + FileName + '" "' + MILL_SHA + '" "' + MILL_THUMBPRINT + '" ' + MILL_SIZE) = 0;
 end;
 
 // Спампоўка (для выдалення: у дэінсталятары няма старонкі спампоўкі Inno)
@@ -424,6 +343,7 @@ begin
     '$ErrorActionPreference = ''Stop''' + #13#10 +
     '$ProgressPreference = ''SilentlyContinue''' + #13#10 +
     'try {' + #13#10 +
+    '  $env:PSModulePath = $PSHOME + ''\Modules''' + #13#10 +
     '  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12' + #13#10 +
     '  Invoke-WebRequest -UseBasicParsing -Uri $Url -OutFile $Out' + #13#10 +
     '  exit 0' + #13#10 +
@@ -431,23 +351,66 @@ begin
     '"' + Url + '" "' + OutFile + '"') = 0) and FileExists(OutFile);
 end;
 
-function WaitSteamClosed: Boolean;
+function SteamStatus: String;
+var
+  RC: Integer;
 begin
+  Result := CustomMessage('CheckSteamFail');
+  if Exec(PowerShellExe, '-NoProfile -NonInteractive -Command "try { ' +
+    'foreach ($n in ''steam'',''steamwebhelper'',''millennium.luavm64'') { ' +
+    'if ([Diagnostics.Process]::GetProcessesByName($n).Length) { exit 10 } }; ' +
+    'exit 0 } catch { exit 1 }"', ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, RC) then
+  begin
+    if RC = 0 then Result := ''
+    else if RC = 10 then Result := CustomMessage('CloseSteam');
+  end;
+end;
+
+function WaitSteamClosed(Silent: Boolean): Boolean;
+var
+  Problem: String;
+begin
+  Result := False;
+  Problem := SteamStatus;
+  while Problem <> '' do
+  begin
+    if Silent then Exit;
+    if TaskDialogMsgBox('', Problem, mbInformation, MB_OKCANCEL, ['OK', CustomMessage('BtnCancel')], 0) <> IDOK then Exit;
+    Problem := SteamStatus;
+  end;
   Result := True;
-  while SteamRunning do
-    if TaskDialogMsgBox('', CustomMessage('CloseSteam'), mbInformation, MB_OKCANCEL, ['OK', CustomMessage('BtnCancel')], 0) = IDCANCEL then
-    begin
-      Result := False;
-      Exit;
+end;
+
+// Забараняем запіс і замену файла ад пачатку праверкі да закрыцця працэсу.
+function RunVerifiedMillennium(const Exe, BadSig: String): Boolean;
+var
+  Guard: TFileStream;
+  RC: Integer;
+begin
+  Result := False;
+  try
+    Guard := TFileStream.Create(Exe, fmOpenRead or fmShareDenyWrite);
+    try
+      if not MillFileOK(Exe) then
+      begin
+        MsgBox(CustomMessage(BadSig), mbError, MB_OK);
+        Exit;
+      end;
+      Result := Exec(Exe, '', ExpandConstant('{tmp}'), SW_SHOW, ewWaitUntilTerminated, RC);
+      if not Result then
+        MsgBox(FmtMessage(CustomMessage('MillExecFail'), [SysErrorMessage(RC)]), mbError, MB_OK);
+    finally
+      Guard.Free;
     end;
+  except
+    MsgBox(CustomMessage(BadSig), mbError, MB_OK);
+  end;
 end;
 
 // Спампоўка, праверка і запуск афіцыйнага ўсталёўшчыка Millennium. False — застаемся на старонцы.
 function InstallMillennium: Boolean;
 var
   Exe: String;
-  RC: Integer;
-  Ran: Boolean;
 begin
   Result := False;
   Exe := ExpandConstant('{tmp}\') + MILL_EXE;
@@ -467,24 +430,14 @@ begin
     DownloadPage.Hide;
   end;
   try
-    if not MillFileOK(Exe) then
-    begin
-      MsgBox(CustomMessage('MillBadSig'), mbError, MB_OK);
-      Exit;
-    end;
     MsgBox(CustomMessage('MillRun'), mbInformation, MB_OK);
-    Ran := Exec(Exe, '', '', SW_SHOW, ewWaitUntilTerminated, RC);
+    if not RunVerifiedMillennium(Exe, 'MillBadSig') then Exit;
   finally
     // спампаваны ўсталёўшчык Millennium выдаляецца адразу (а ўся {tmp} — пры выхадзе)
     DeleteFile(Exe);
   end;
-  if not Ran then
-  begin
-    MsgBox(FmtMessage(CustomMessage('MillExecFail'), [SysErrorMessage(RC)]), mbError, MB_OK);
-    Exit;
-  end;
   // усталёўшчык Millennium мог запусціць Steam — перад усталяваннем перакладу ён павінен быць закрыты
-  if not WaitSteamClosed then Exit;
+  if not WaitSteamClosed(False) then Exit;
   if HasMillennium(WizardDirValue) then
     Result := True
   else
@@ -504,9 +457,16 @@ begin
   Result := True;
   if CurPageID = wpSelectDir then
   begin
+    if WizardSilent then Exit;
     if not IsSteamDir(WizardDirValue) then
     begin
       MsgBox(CustomMessage('NotSteamDir'), mbError, MB_OK);
+      Result := False;
+      Exit;
+    end;
+    if not SafeTarget(WizardDirValue) then
+    begin
+      MsgBox(CustomMessage('UnsafePath'), mbError, MB_OK);
       Result := False;
       Exit;
     end;
@@ -521,67 +481,90 @@ begin
   end;
   if CurPageID = wpReady then
   begin
-    Result := WaitSteamClosed;
-    if Result and InstallMill and not HasMillennium(WizardDirValue) then
+    Result := WaitSteamClosed(WizardSilent);
+    if Result and (not WizardSilent) and InstallMill and not HasMillennium(WizardDirValue) then
       Result := InstallMillennium;
   end;
 end;
 
 // Апошняя праверка (працуе і пры ціхім усталяванні)
 function PrepareToInstall(var NeedsRestart: Boolean): String;
-begin
-  Result := '';
-  if not IsSteamDir(ExpandConstant('{app}')) then
-    Result := CustomMessage('NotSteamDir')
-  else if SteamRunning then
-    Result := CustomMessage('CloseSteam');
-end;
-
-// Налада аўтаабнаўлення: %LOCALAPPDATA%\SteamBE\settings.txt ТАГО карыстальніка, які запусціў усталёўшчык
-// (а не адміністратара, чые ўліковыя даныя ўвялі ў акне UAC): PowerShell запускаецца ад яго імя
-// (ExecAsOriginalUser) і сам бярэ свой LOCALAPPDATA — ніякіх шляхоў у камандзе няма.
-// Код выхаду: 0 — запісана і праверана; інакш — не атрымалася.
-function SaveAutoUpdate(const On: Boolean): Boolean;
 var
-  V, Cmd: String;
-  RC: Integer;
+  App: String;
 begin
-  if On then V := '1' else V := '0';
-  Cmd := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' +
-    '$ErrorActionPreference = ''Stop''; try { ' +
-    '$d = Join-Path $env:LOCALAPPDATA ''SteamBE''; New-Item -ItemType Directory -Force -Path $d | Out-Null; ' +
-    '$f = Join-Path $d ''settings.txt''; [IO.File]::WriteAllText($f + ''.tmp'', ''autoupdate=' + V + ''' + [char]13 + [char]10); ' +
-    'Move-Item -Force -LiteralPath ($f + ''.tmp'') -Destination $f; ' +
-    'if (([IO.File]::ReadAllText($f)).Trim() -eq ''autoupdate=' + V + ''') { exit 0 } else { exit 2 } ' +
-    '} catch { exit 1 }"';
-  Result := ExecAsOriginalUser(PowerShellExe, Cmd, '', SW_HIDE, ewWaitUntilTerminated, RC) and (RC = 0);
+  App := ExpandConstant('{app}');
+  if not SafeTarget(App) then Result := CustomMessage('UnsafePath')
+  else if not IsSteamDir(App) then Result := CustomMessage('NotSteamDir')
+  else Result := SteamStatus;
+  if Result = '' then
+  begin
+    TargetMill := MillDirFor(App);
+    HadPlugin := FileExists(TargetMill + '\plugins\' + PLUGIN_ID + '.star');
+  end;
 end;
 
-// Ужо зроблены выбар (для пачатковага стану птушкі пры абнаўленні): 0 — выключана, 1 — уключана, -1 — невядома
-function LoadAutoUpdate: Integer;
+procedure CheckTarget;
+begin
+  if (TargetMill = '') or not SafeMill(TargetMill) or
+     (TargetMill <> MillDirFor(ExpandConstant('{app}'))) or
+     (HadPlugin <> FileExists(TargetMill + '\plugins\' + PLUGIN_ID + '.star')) then
+    RaiseException(CustomMessage('UnsafePath'));
+end;
+
+// Шлях да профілю вызначае зыходны карыстальнік. Пры запуску ўручную
+// ад імя адміністратара скрыпт адмовіцца мяняць яго асабістыя налады.
+function Settings(const Args: String; OriginalUser: Boolean): Integer;
 var
   Cmd: String;
   RC: Integer;
+  Ran: Boolean;
+  Guard: TFileStream;
 begin
   Result := -1;
-  Cmd := '-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command "' +
-    'try { $f = Join-Path $env:LOCALAPPDATA ''SteamBE\settings.txt''; ' +
-    'if (Test-Path -LiteralPath $f) { $t = [IO.File]::ReadAllText($f); ' +
-    'if ($t -match ''autoupdate=0'') { exit 10 }; if ($t -match ''autoupdate=1'') { exit 11 } } } catch { }; exit 0"';
-  if ExecAsOriginalUser(PowerShellExe, Cmd, '', SW_HIDE, ewWaitUntilTerminated, RC) then
-    if RC = 10 then Result := 0
-    else if RC = 11 then Result := 1;
+  try
+    if SettingsScript = '' then
+    begin
+      ExtractTemporaryFile('settings.ps1');
+      SettingsScript := ExpandConstant('{tmp}\settings.ps1');
+    end;
+    Guard := TFileStream.Create(SettingsScript, fmOpenRead or fmShareDenyWrite);
+    try
+      if CompareText(GetSHA256OfFile(SettingsScript), '{#SettingsHash}') <> 0 then Exit;
+      Cmd := '-NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File "' + SettingsScript + '" ' + Args;
+      if OriginalUser then
+        Ran := ExecAsOriginalUser(PowerShellExe, Cmd, ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, RC)
+      else
+        Ran := Exec(PowerShellExe, Cmd, ExpandConstant('{sys}'), SW_HIDE, ewWaitUntilTerminated, RC);
+      if Ran then Result := RC;
+    finally
+      Guard.Free;
+    end;
+  except
+    Log('Unable to process plugin settings');
+  end;
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);
+var
+  Choice: String;
 begin
   if CurStep = ssPostInstall then
   begin
-    if not SaveAutoUpdate(WizardIsTaskSelected('autoupdate')) and not WizardSilent then
-      MsgBox(CustomMessage('AutoSaveFail'), mbError, MB_OK);
-    EnabledOK := EnableInConfig(MillDirFor(ExpandConstant('{app}')));
-    if (not EnabledOK) and (not WizardSilent) then
-      MsgBox(CustomMessage('EnableManually'), mbInformation, MB_OK);
+    // Ціхае абнаўленне не павінна скідаць выбар з налад плагіна.
+    if not WizardSilent then
+    begin
+      if WizardIsTaskSelected('autoupdate') then Choice := '1' else Choice := '0';
+      if (not AutoReadable) or (Settings('-Action WriteAuto -Value ' + Choice, True) <> 0) then
+        MsgBox(CustomMessage('AutoSaveFail'), mbError, MB_OK);
+    end;
+    EnabledOK := False;
+    if not HadPlugin then
+    begin
+      EnabledOK := SafeMill(TargetMill) and (SteamStatus = '') and
+                   (Settings('-Action Enable -Mill "' + TargetMill + '"', False) = 0);
+      if (not EnabledOK) and (not WizardSilent) then
+        MsgBox(CustomMessage('EnableManually'), mbInformation, MB_OK);
+    end;
   end;
 end;
 
@@ -590,25 +573,26 @@ var
   A: Integer;
 begin
   // пры абнаўленні — пачынаем з таго выбару, які ўжо зроблены ў наладах плагіна
-  if (CurPageID = wpSelectTasks) and not AutoTaskInit then
+  if (CurPageID = wpSelectTasks) and not WizardSilent and not AutoTaskInit then
   begin
     AutoTaskInit := True;
-    A := LoadAutoUpdate;
-    if A = 0 then WizardSelectTasks('!autoupdate')
-    else if A = 1 then WizardSelectTasks('autoupdate');
+    A := Settings('-Action ReadAuto', True);
+    AutoReadable := (A = 10) or (A = 11) or (A = 12);
+    if A = 10 then WizardSelectTasks('!autoupdate')
+    else if A = 11 then WizardSelectTasks('autoupdate');
   end;
-  if (CurPageID = wpFinished) and EnabledOK then
-    WizardForm.FinishedLabel.Caption := CustomMessage('Done');
+  if CurPageID = wpFinished then
+    if HadPlugin then WizardForm.FinishedLabel.Caption := CustomMessage('Preserved')
+    else if EnabledOK then WizardForm.FinishedLabel.Caption := CustomMessage('Done');
 end;
 
 // ---- Выдаленне Millennium разам з перакладам (па жаданні карыстальніка) ----
 // Зафіксаваны афіцыйны ўсталёўшчык Millennium спампоўваецца ва ўнікальную часовую папку {tmp},
 // правяраюцца SHA-256 і подпіс, ён запускаецца (карыстальнік выбірае ў ім выдаленне), потым файл выдаляецца.
-// Самі файлы Millennium мы НЕ выдаляем: гэта робіць яго ўсталёўшчык. Прыбіраем толькі свае рэшткі.
+// Не выдаляем налады, дампы і рэзервовыя копіі.
 procedure UninstallMillennium;
 var
-  App, Exe, Cfg: String;
-  RC: Integer;
+  App, Exe: String;
 begin
   App := ExpandConstant('{app}');
   Exe := ExpandConstant('{tmp}\') + MILL_EXE;
@@ -620,41 +604,32 @@ begin
     Exit;
   end;
   try
-    if not MillFileOK(Exe) then
-    begin
-      MsgBox(CustomMessage('UnMillBadSig'), mbError, MB_OK);
-      Exit;
-    end;
-    if not WaitSteamClosed then Exit;
+    if not WaitSteamClosed(False) then Exit;
     MsgBox(CustomMessage('UnMillRun'), mbInformation, MB_OK);
-    if not Exec(Exe, '', '', SW_SHOW, ewWaitUntilTerminated, RC) then
-    begin
-      MsgBox(FmtMessage(CustomMessage('MillExecFail'), [SysErrorMessage(RC)]), mbError, MB_OK);
-      Exit;
-    end;
+    if not RunVerifiedMillennium(Exe, 'UnMillBadSig') then Exit;
   finally
     DeleteFile(Exe);
   end;
   if HasMillennium(App) then
     MsgBox(CustomMessage('UnMillStill'), mbInformation, MB_OK)
-  else
-  begin
-    // толькі нашы файлы (копія налад, зробленая пры ўключэнні плагіна) і пустыя папкі
-    Cfg := AddBackslash(App) + 'millennium\config';
-    DeleteFile(Cfg + '\config.json.bak-steam-be');
-    DeleteFile(Cfg + '\config.json.tmp-steam-be');
-    RemoveDir(Cfg);
-    RemoveDir(AddBackslash(App) + 'millennium\plugins');
-    RemoveDir(AddBackslash(App) + 'millennium');
-    if DirExists(AddBackslash(App) + 'millennium') then
-      MsgBox(FmtMessage(CustomMessage('UnMillLeft'), [AddBackslash(App) + 'millennium']), mbInformation, MB_OK);
-  end;
+  else if DirExists(AddBackslash(App) + 'millennium') then
+    MsgBox(FmtMessage(CustomMessage('UnMillLeft'), [AddBackslash(App) + 'millennium']), mbInformation, MB_OK);
 end;
 
+function InitializeUninstall: Boolean;
+begin
+  Result := SafeTarget(ExpandConstant('{app}'));
+  if not Result then
+  begin
+    if not UninstallSilent then MsgBox(CustomMessage('UnsafePath'), mbError, MB_OK);
+    Exit;
+  end;
+  Result := WaitSteamClosed(UninstallSilent);
+end;
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if (CurUninstallStep = usPostUninstall) and (not UninstallSilent) and HasMillennium(ExpandConstant('{app}')) then
-    if TaskDialogMsgBox(CustomMessage('UnAskMillTitle'), CustomMessage('UnAskMill'), mbConfirmation, MB_YESNO, [
-                          CustomMessage('UnAskMillYes'), CustomMessage('UnAskMillNo')], 0) = IDYES then
+    if MsgBox(CustomMessage('UnAskMillTitle') + #13#10#13#10 + CustomMessage('UnAskMill'),
+              mbConfirmation, MB_YESNO or MB_DEFBUTTON2) = IDYES then
       UninstallMillennium;
 end;

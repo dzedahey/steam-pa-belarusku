@@ -3,9 +3,9 @@ local function eq(name, got, want)
   n = n + 1
   if got ~= want and not (type(want) == "string" and want:sub(1,1) == "~" and tostring(got):find(want:sub(2), 1, true)) then
     fails = fails + 1; print("FAIL " .. name .. ": got [" .. tostring(got) .. "] want [" .. tostring(want) .. "]")
-  else print("ok   " .. name .. ": " .. tostring(got)) end
+  end
 end
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD-0.8.3-bytes\0\1\2")
+RESET(); SETSTAR("OLD-0.8.3-bytes\0\1\2")
 LOAD("0.8.3")
 eq("no release yet", be_update(false, "stable"), "~ERR_NET")
 PUBLISH("latest", "0.8.3", "OLD")
@@ -50,7 +50,7 @@ eq("newer than declined", be_update(false, "stable"), "INSTALLED 0.8.5")
 eq("stale decline gone after newer install", be_state(), "~declined=;")
 eq("backups max 2", be_state(), "~backups=0.8.3")
 -- адмова ад версіі, якой больш няма ў апошнім выпуску (знялі тэставы выпуск)
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "NEW-0.8.4")
 eq("dc-1 install", be_update(false, "stable"), "INSTALLED 0.8.4")
 eq("dc-2 rollback", be_rollback(), "OK 0.8.3")
@@ -61,13 +61,13 @@ eq("dc-5 remembered after an older release", be_state(), "~declined=0.8.4")
 PUBLISH("latest", "0.8.4", "NEW-0.8.4")
 eq("dc-5 restored release stays declined", be_update(false, "stable"), "DECLINED 0.8.4")
 -- адмова ад версіі, якая ўжо ўсталявана ўручную
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "NEW-0.8.4")
 be_update(false, "stable"); be_rollback()
 SETSTAR("NEW-0.8.4"); LOAD("0.8.4")
 eq("dc-6 manual install clears decline", be_state(), "~declined=;")
 -- выбар аўтаабнаўлення (settings.txt; яго можа пакласці і ўсталёўшчык)
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD-0.8.3"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "NEW-0.8.4")
 eq("au-1 no setting yet", be_state(), "~;auto=")
 eq("au-2 switch off", be_set_auto(false), "OK")
@@ -78,31 +78,31 @@ WR("/lad/SteamBE/settings.txt", "autoupdate=1\r\n")
 eq("au-6 installer file (CRLF) on", be_state(), "~;auto=1")
 eq("au-7 auto check runs", be_update(false, "stable"), "INSTALLED 0.8.4")
 -- тэставы канал
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD"); LOAD("0.8.3")
 PUBLISH("test", "0.8.4", "TESTSTAR", { urltag = "test" })
 eq("stable has nothing", be_update(false, "stable"), "~ERR_NET")
 eq("test channel", be_update(false, "test"), "INSTALLED 0.8.4")
 -- звычайная зборка: тэставы канал не ўключаецца нават па запыце
 NOTEST = true
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD"); LOAD("0.8.3")
 PUBLISH("test", "0.8.4", "TESTSTAR", { urltag = "test" })
 eq("normal build ignores test channel", be_update(false, "test"), "~ERR_NET")
 eq("normal build state", be_state(), "~test=false")
 NOTEST = false
 -- няма плагіна
-os.execute("rm -rf /tmp/h"); LOAD("0.8.3"); PUBLISH("latest", "0.8.4", "X")
+RESET(); LOAD("0.8.3"); PUBLISH("latest", "0.8.4", "X")
 eq("no plugin file", be_update(false, "stable"), "ERR_NOPLUGIN")
 -- ЗАЎВАГІ ПАЎТОРНАГА АЎДЫТУ
 local B = "/lad/SteamBE/backup/by.dzedahey.steam-be.star."
 -- 2) падменены backup не прымаецца
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084")
 eq("a2 install", be_update(false, "stable"), "INSTALLED 0.8.4")
 WR(B .. "0.8.3", "UNSIGNED-REPLACED-BACKUP")
 eq("a2 tampered backup refused", be_rollback(), "ERR_BACKUP_CHANGED")
 eq("a2 file untouched", STAR(), "UPDATE-084")
 -- падменены маніфест версіі, на якую адкочваемся
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084"); be_update(false, "stable")
 LOAD("0.8.4"); be_state()
 PUBLISH("latest", "0.8.5", "UPDATE-085"); eq("a2b install 085", be_update(false, "stable"), "INSTALLED 0.8.5")
@@ -111,7 +111,7 @@ WR(B .. "0.8.4", "EVIL"); WR("/lad/SteamBE/backup/0.8.4.manifest", (RD("/lad/Ste
 eq("a2b tampered manifest refused", be_rollback(), "ERR_BACKUP_CHANGED")
 eq("a2b file untouched", STAR(), "UPDATE-085")
 -- 3) два абнаўленні без перазапуску: другое не ставіцца, backup не псуецца
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084"); be_update(false, "stable")
 PUBLISH("latest", "0.8.5", "UPDATE-085")
 eq("a3 second update waits", be_update(true, "stable"), "PENDING 0.8.4")
@@ -119,7 +119,7 @@ eq("a3 backup intact", RD(B .. "0.8.3"), "ORIGINAL-083")
 eq("a3 rollback", be_rollback(), "OK 0.8.3")
 eq("a3 original back", STAR(), "ORIGINAL-083")
 -- 4) памылка запісу стану: нічога не замяняецца, поспех не паведамляецца
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084")
 FAILWRITE = "state.txt"
 eq("a4 state write fails", be_update(false, "stable"), "ERR_WRITE state")
@@ -128,14 +128,14 @@ FAILWRITE = nil
 eq("a4 retry ok", be_update(false, "stable"), "INSTALLED 0.8.4")
 eq("a4 rollback ok", be_rollback(), "OK 0.8.3")
 -- 5) сервер аддае вялікі файл: у памяць ён не чытаецца
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "small", { served = string.rep("Z", 20 * 1024 * 1024 + 1) })
 MAXREAD = 0
 eq("a5 oversized refused", be_update(false, "stable"), "ERR_HASH")
 eq("a5 not read into memory", MAXREAD < 1000, true)
 eq("a5 file untouched", STAR(), "ORIGINAL-083")
 -- ручная пераўсталёўка той жа версіі іншай зборкай — новая база
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084"); be_update(false, "stable"); be_rollback()
 SETSTAR("REBUILT-083")
 PUBLISH("latest", "0.8.5", "UPDATE-085")
@@ -146,7 +146,7 @@ eq("backup is new build", RD(B .. "0.8.3"), "REBUILT-083")
 eq("rollback to new build", be_rollback(), "OK 0.8.3")
 eq("rebuilt back", STAR(), "REBUILT-083")
 -- АЎДЫТ r2-1: адкат без перазапуску, потым аўтаабнаўленне
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "UPDATE-084"); be_update(false, "stable")
 LOAD("0.8.4"); be_state()
 eq("r2-1 rollback", be_rollback(), "OK 0.8.3")
@@ -162,7 +162,7 @@ LOAD("0.8.5"); be_state()
 eq("r2-1 rollback from 0.8.5 -> real 0.8.3", be_rollback(), "OK 0.8.3")
 eq("r2-1 restored original", STAR(), "ORIGINAL-083")
 -- АЎДЫТ r2-2: памылка запісу маніфеста пры наяўнасці старой падпісанай пары
-os.execute("rm -rf /tmp/h"); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
+RESET(); SETSTAR("ORIGINAL-083"); LOAD("0.8.3")
 PUBLISH("latest", "0.8.4", "BUILD-A")
 FAILWRITE = "state.txt"
 eq("r2-2 A: state fails", be_update(false, "stable"), "ERR_WRITE state")
@@ -176,7 +176,7 @@ eq("r2-2 B ok", be_update(false, "stable"), "INSTALLED 0.8.4")
 eq("r2-2 manifest is B", RD("/lad/SteamBE/backup/0.8.4.manifest"):find(string.rep("0", 0) .. (function() local h = sha2.digest256("BUILD-B"); return (h:gsub(".", function(c) return string.format("%02x", c:byte()) end)) end)(), 1, true) ~= nil, true)
 -- запасны рэжым: няма крыптаграфіі
 NOFFI = true
-os.execute("rm -rf /tmp/h"); SETSTAR("OLD"); LOAD("0.8.3")
+RESET(); SETSTAR("OLD"); LOAD("0.8.3")
 eq("fallback no release", be_update(false, "stable"), "~ERR_NET")
 PUBLISH("latest", "0.8.3", "OLD")
 eq("fallback uptodate", be_update(false, "stable"), "UPTODATE 0.8.3")
@@ -185,4 +185,47 @@ eq("fallback notify", be_update(false, "stable"), "NOTIFY 0.8.4")
 eq("fallback no install", STAR(), "OLD")
 eq("fallback state", be_state(), "~nosupport=1")
 NOFFI = false
-print(string.format("\n%d checks, %d failed", n, fails))
+-- Сапраўдныя адрасы GitHub тут імітуюцца. Правяраем таксама выклік наўпрост з IPC.
+for _, mode in ipairs({"Linux", "Linux-with-env", "Windows-no-profile", "Unix-no-ffi"}) do
+  PLATFORM = mode == "Windows-no-profile" and "Windows" or "Linux"
+  NO_LAD = mode ~= "Linux-with-env"
+  NO_FFI_MODULE = mode == "Unix-no-ffi"
+  RESET()
+  PUBLISH("latest", "0.8.12", "never-installed")
+  local writes = WRITES
+  local mod = LOAD("0.8.7")
+  mod.on_load()
+  eq(mode .. " ready", READY, 1)
+  eq(mode .. " no Windows DLL", LOADS, 0)
+  eq(mode .. " state", be_state(), "~manual=1;nosupport=1;auto=0")
+  eq(mode .. " disabled", be_set_auto(true), "ERR_NOSUPPORT")
+  eq(mode .. " rollback", be_rollback(), "ERR_NOSUPPORT")
+  eq(mode .. " auto", be_update(false, "stable"), "OFF")
+  eq(mode .. " no background HTTP", GETS, 0)
+  eq(mode .. " no local reads", READS, 0)
+  eq(mode .. " manual informational stable only", be_update(true, "test"), "INFO 0.8.12")
+  eq(mode .. " one manifest request", GETS, 1)
+  eq(mode .. " no package", DOWNLOADS, 0)
+  eq(mode .. " no writes", WRITES, writes)
+  local path = "/remote/latest/latest.json"
+  local good = RD(path)
+  WR(path, (good:gsub('("size": %d+)', '%1.5')))
+  eq(mode .. " non-integer size", be_update(true, "stable"), "ERR_FORMAT")
+  WR(path, (good:gsub('{', '{"version":"0.8.12",', 1)))
+  eq(mode .. " duplicate version", be_update(true, "stable"), "ERR_FORMAT")
+  PUBLISH("latest", "0.8.12", "bad", {url = "https://example.invalid/plugin.star"})
+  eq(mode .. " unexpected URL", be_update(true, "stable"), "ERR_FORMAT")
+  WR("/remote/latest/latest.json", string.rep("x", 16385))
+  eq(mode .. " oversized manifest", be_update(true, "stable"), "ERR_NET size")
+  eq(mode .. " no install after errors", DOWNLOADS, 0)
+end
+PLATFORM, NO_LAD, NO_FFI_MODULE = nil, nil, nil
+RESET(); SETSTAR("installed"); LOAD("0.8.7")
+PUBLISH("latest", "0.8.12", "updated")
+eq("multi-digit patch", be_update(false, "stable"), "INSTALLED 0.8.12")
+LOAD("0.8.12")
+PUBLISH("latest", "0.8.9", "old")
+eq("no downgrade", be_update(true, "stable"), "UPTODATE 0.8.12")
+eq("newer package retained", STAR(), "updated")
+assert(fails == 0, tostring(fails) .. " tests failed")
+return n

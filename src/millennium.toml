@@ -1,7 +1,7 @@
 [plugin]
 id = "by.dzedahey.steam-be"
 name = "Steam па-беларуску by Dzed Ahey"
-version = "0.8.7"
+version = "0.8.8"
 author = "Dzed Ahey"
 description = "Неафіцыйны беларускі пераклад кліента, Крамы, Супольнасці і інтэрфейсу Падтрымкі Steam. Аўтар: Dzed Ahey. Для юрыдычных тэкстаў і зваротаў у Падтрымку Steam часова выключайце плагін і карыстайцеся арыгіналамі Valve."
 

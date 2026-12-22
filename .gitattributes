@@ -1,0 +1,5 @@
+# Signature verification needs the original bytes, including LF on Windows.
+/nix/latest.json -text
+/nix/latest.json.sig -text
+*.sh text eol=lf
+*.nix text eol=lf
